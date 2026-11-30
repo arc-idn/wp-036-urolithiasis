@@ -1,0 +1,128 @@
+# Appendix {.unnumbered}
+
+```{r}
+#| label: corr-data
+#| include: false
+# Table of the corrections, edition 3 to this edition. Reads the register of numbers (R/10_numbers.R); registers the number of rows; writes nothing.
+cor <- data.frame(
+  Item = c("Name of the rate", "Patients with a first contact", "Trend of patients served", "ESWL and the capacity of hospitals", "Saving from more ESWL",
+           "Framing of the burden", "Surveys of stone prevalence", "Patients seen in primary care only", "Segments and under-treatment", "Climate zones",
+           "Registered facility", "Referral tables", "Concentration index", "Return of patients", "Names of districts"),
+  `Edition 3` = c(
+    "Served prevalence per 100,000 JKN members, also for provinces, sexes and segments over ten years.",
+    "Served incidence per 100,000 members.",
+    "The trends are relatively reliable because the sample is a household sample; use the level of 2024 as the most dependable figure.",
+    "A low share of ESWL indicates limited ESWL capacity, so that many cases progress to more invasive and costly procedures.",
+    "Expanding ESWL access has the potential to save costs by shifting cases from upper tract surgery.",
+    "An Indonesia-unique surgical burden of more than IDR 1 trillion that no survey detects.",
+    "National surveys have no reliable stone prevalence module.",
+    "The share of patients seen only in primary care is small.",
+    "Possible under-treatment in the subsidised group.",
+    "The gradient is moderate and consistent with a uniform tropical climate; the dry zone and the hot coastal zone are in the upper range.",
+    "Share of stone patients whose registered facility is in the district of residence.",
+    "Stone inpatient claims, with referrer, geography and the referral gate.",
+    "A concentration index near zero means a small utilisation inequality.",
+    "Recurrence of stones; a recurrent condition that needs secondary prevention in primary care.",
+    "The districts are named through a lookup of the codes of the Ministry of Home Affairs."),
+  `This edition` = c(
+    paste0("Rate of patients served: annual per 100,000 members for each year, and over ten years as a proportion of members ever served (", N$ever_pct$text, " of the members)."),
+    "Patients with a first contact, left-censored in 2015; the first contact of the sample is not the first stone of the patient.",
+    "The trend is described with the accrual of the sample and with the stable group, and the stable group is selected on a claim in 2023 or later and is a rough check only.",
+    "The share of ESWL is the share of the patients with a procedure; the claims do not measure capacity or the progression of patients.",
+    "Removed as a statement; the amounts per claim are compared, and retreatments and differences between patients are named as limits.",
+    paste0("Removed; the spending is IDR ", N$cost_all$text, " billion over ten years, and the paper names no survey."),
+    "Removed; the paper uses no survey source, and no statement about the coverage of surveys remains.",
+    "The cohort is defined by a hospital claim, so no patient is seen in primary care alone, and the paper says so.",
+    "Association only: the rate of patients served and the rate of procedures are about one third in the subsidised segments, and the claims cannot separate fewer stones from less access.",
+    "The rate does not follow the heat of the zone, hypothesis H2 is not supported, and the zones are a coarse proxy that often stands for one province.",
+    paste0("The shares describe the ", N$mf_records$text, " member records of the patients, one for each patient and year, and do not describe patients."),
+    paste0("The tables count the ", N$ref_inp_all$text, " inpatient claims of the patients of every diagnosis, and not only the claims with a stone code."),
+    "The index describes the shares of admissions and procedures among the patients; the inequality lies in the rate of patients served.",
+    "The return is a lower bound of claims in two or more calendar years; the prevention advice rests on published trials and is not tested in the claims.",
+    "The districts are named through the crosswalk of the BPS codes; five names change and no count changes."),
+  check.names = FALSE)
+invisible(num("n_corr", nrow(cor), as.character(nrow(cor))))
+```
+
+## A.1 Corrections of this edition {.unnumbered #sec-app-corrections}
+
+Every number of the tables of edition 3 is unchanged, and `r N$n_corr$text` statements and labels are corrected. @tbl-corrections gives each item in edition 3 and in this edition. The table of the districts differs from edition 3 in five names, three districts of Jakarta, Medan in place of Binjai and Deli Serdang in place of Toba, because the table now names the districts through the crosswalk of the codes of BPS, the statistics agency whose district codes the sample carries, whereas edition 3 used a lookup of the codes of the Ministry of Home Affairs; no weighted patient count and no order changed.
+
+```{r}
+#| label: tbl-corrections
+#| tbl-cap: "Statements and labels that changed in this edition against edition 3"
+# Table of the corrections. Reads the data frame built above; writes nothing.
+tab(cor)
+```
+
+*Note.* Three exhibits of edition 3 are carried from edition 2 as printed, or recomputed to the printed values, because the code of the earlier edition was not kept (@tbl-gate, @tbl-spend and @tbl-agestd). The earlier edition printed IDR 4,222.4 billion for the spending of 2024 in the summary of edition 2, and edition 3 and this edition use IDR `r N$cost24$text` billion from the table of the spending by year. An earlier calculation counted `r N$cc3_old$text` for three or more conditions, a count that the recorded conditions cannot hold, and the table of the number of conditions in this edition is recomputed from the raw hospital rows. *Source:* this study.
+
+## A.2 Where the exhibits of the earlier edition went {.unnumbered #sec-app-map}
+
+Every exhibit of edition 3 is kept, and @tbl-exhibit-map shows where each exhibit is in this edition. Edition 3 has `r N$n_fig_ed3$text` figure files and `r N$n_tab_ed3$text` companion tables, and the exhibits of this edition are numbered in order of appearance.
+
+```{r}
+#| label: tbl-exhibit-map
+#| tbl-cap: "Exhibits of edition 3 and where each is in this edition"
+# Table of the exhibits of edition 3 and their place in this edition. Reads data/exhibit_map.csv; writes nothing.
+tab(utils::read.csv("data/exhibit_map.csv", check.names = FALSE, na.strings = character(0)))
+```
+
+*Note.* The names of the exhibits of edition 3 are descriptions, because the exhibits of that edition carried a table number only in part. *Source:* this study.
+
+## A.3 Companion tables and workbook {.unnumbered #sec-app-companion}
+
+```{r}
+#| label: companion-count
+#| include: false
+# Counts the companion csv files and the sheets of the workbook of the exhibits above. Reads outputs/ and the list XL; writes nothing.
+.n_csv <- length(list.files(file.path(OUT_DIR, "tables"), pattern = "\\.csv$"))
+.n_sh <- length(unique(substr(gsub("[^A-Za-z0-9_]", "_", names(XL)), 1, 31)))
+invisible(num("n_csv", .n_csv, as.character(.n_csv))); invisible(num("n_sheets", .n_sh, as.character(.n_sh)))
+```
+
+Each chart and table has a companion data file (`r N$n_csv$text` files total). One workbook collects the tables in `r N$n_sheets$text` sheets.
+
+## A.4 Data checks and choices of the analysis {.unnumbered #sec-app-checks}
+
+The tables below show empty admission diagnosis fields and the verified amount per claim by year, along with arithmetic checks of the tables.
+
+### The admission diagnosis field by year {.unnumbered #sec-app-fkl15a}
+
+@tbl-check-fkl15a counts the patients' hospital claims by year, including the subset with an empty admission diagnosis field (FKL15A). The scan of other conditions reads this field and the secondary diagnoses only, so the shares of other conditions are lower bounds in the years with many empty values.
+
+```{r}
+#| label: tbl-check-fkl15a
+#| tbl-cap: "Hospital claims of the patients and claims with an empty admission diagnosis field, by year. Unit: claims in the sample"
+# Table: empty admission diagnosis field by year. Reads the checks of R/09_checks.R; writes nothing.
+tab(CK$na15_year |> transmute(Year = yr, `Hospital claims` = fmt(rows), `Empty admission diagnosis` = fmt(empty), `Share of the claims (%)` = f(share, 1)),
+    align = c("l", "r", "r", "r"))
+```
+
+*Note.* The case definition reads all five diagnosis fields, so the empty field does not change the cohort. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Verified amount per claim by year {.unnumbered #sec-app-amount}
+
+@tbl-check-amount gives the mean and median verified amount per hospital claim by year. Both fall between 2016 and 2017, so the paper does not compare amounts per claim before 2017 with amounts in later years.
+
+```{r}
+#| label: tbl-check-amount
+#| tbl-cap: "Mean and median verified amount per hospital claim, by year. Unit: IDR, claims in the sample"
+# Table: amount per claim by year. Reads A$cost_year; writes nothing.
+tab(A$cost_year |> transmute(Year = yr, Claims = fmt(n_claims), `Mean (IDR)` = fmt(mean_cost), `Median (IDR)` = fmt(median_cost)), align = c("l", "r", "r", "r"))
+```
+
+*Note.* The amount is the verified amount (FKL48). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Arithmetic checks {.unnumbered #sec-app-qa}
+
+@tbl-qa lists the arithmetic checks of the analysis tables, and every check holds.
+
+```{r}
+#| label: tbl-qa
+#| tbl-cap: "Arithmetic checks of the tables of the analysis"
+# Table: arithmetic consistency checks. Reads the checks of R/09_checks.R; writes nothing.
+tab(data.frame(Check = names(CK$checks), Result = ifelse(CK$checks, "Holds", "Fails"), check.names = FALSE))
+```
+
+*Note.* *Source:* this study.

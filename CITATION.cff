@@ -1,0 +1,38 @@
+cff-version: 1.2.0
+message: "If you use this paper, its code or its tables, please cite the working paper as below."
+type: software
+title: "Urinary Stones in Health Insurance Claims, 2015-2024"
+version: "1"
+date-released: 2026-11-29
+url: "https://arcinstitute.or.id/working-papers/36/"
+repository-code: "https://github.com/arc-idn/wp-036-urolithiasis"
+license:
+  - CC-BY-4.0
+  - MIT
+authors:
+  - name: "ARC Research Center, Non-Communicable Diseases"
+abstract: "Urinary stones are common and often recur, and treatment depends on procedures available only in hospitals (Raheem et al., 2017; Sorokin et al., 2017). Little is known from JKN claims about how many patients with urinary stones the national health insurance scheme serves, who the patients are, where the patients live, which procedures the patients receive, what the care costs and whether service is spread equally across membership segments and provinces."
+keywords:
+  - "JKN Services"
+  - "urolithiasis"
+  - "kidney stones"
+  - "urology"
+  - "JKN"
+  - "utilisation"
+preferred-citation:
+  type: report
+  title: "Urinary Stones in Health Insurance Claims, 2015-2024"
+  authors:
+    - name: "ARC Research Center, Non-Communicable Diseases"
+  institution:
+    name: "ARC Institute"
+  collection-title: "ARC Working Papers"
+  number: "36"
+  volume: 1
+  issue: "2"
+  version: "1"
+  year: 2026
+  month: 11
+  date-published: 2026-11-29
+  url: "https://arcinstitute.or.id/working-papers/36/"
+  license: CC-BY-4.0

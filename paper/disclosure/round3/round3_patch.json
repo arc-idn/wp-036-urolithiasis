@@ -1,0 +1,114 @@
+{
+"paper": 36,
+"figures": 37,
+"figure_edits": {
+"7": [
+[
+" #1E3A5F;' />\n<rect x='82.33' y='184.51' width='",
+"' height='23.80' style='stroke-width: 1.16; stro",
+"13.968",
+128
+],
+[
+"pacingAndGlyphs'>161,020 (4.9%)</text>\n<text x='",
+"' y='199.47' style='font-size: 8.54px; font-weig",
+"98.62",
+128
+],
+[
+"ight: bold;fill: #1E3A5F; font-family: \"Arial\";'",
+" (2%)</text>\n</g>\n<g clip-path='url(#cpMC4wMHw1N",
+">67,154",
+128
+],
+[
+"thAdjust='spacingAndGlyphs'>Maluku-Papua</text>\n",
+"<text x='76.95' y='166.35' text-anchor='end' sty",
+"<text x='76.95' y='212.35' text-anchor='end' style='font-size: 11.00px; font-family: \"Arial\";'>or unknown</text>\n",
+128
+]
+],
+"11": [
+[
+"utt; stroke-linejoin: miter; fill: #EACAA9;' />\n",
+"<text x='460.21' y='22.28' style='font-size: 8.5",
+"",
+512
+],
+[
+"st='spacingAndGlyphs'>334 /100k (1 prov)</text>\n",
+"</g>\n<g clip-path='url(#cpMC4wMHw1NzYuMDB8MC4wMH",
+"",
+512
+],
+[
+"stroke-width: 0.75; stroke-linecap: square;' />\n",
+"<text x='87.32' y='199.82' text-anchor='end' sty",
+"",
+512
+]
+]
+},
+"text_edits": [
+[
+"nts by island of residence (PSTV09), 2015-2024. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"Patients whose province is unknown, fewer than 10 in the sample, are counted with Maluku-Papua. ",
+128
+],
+[
+"nts by island of residence (PSTV09), 2015-2024. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"Patients whose province is unknown, fewer than 10 in the sample, are counted with Maluku-Papua. ",
+128
+],
+[
+"f=\"#fig-map\" class=\"quarto-xref\">Figure 9</a>). ",
+". The rate over ten years is the proportion of m",
+"Patients whose province is unknown, fewer than 10 in the sample, are left out of the ranking",
+256
+],
+[
+"e zone is a coarse proxy and not a temperature. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"Patients and members without a recorded province, fewer than 10 sampled patients, are not shown. ",
+128
+],
+[
+"e zone is a coarse proxy and not a temperature. ",
+"Source: BPJS Kesehatan Sample Data, regular samp",
+"Patients and members without a recorded province, fewer than 10 sampled patients, are not shown. ",
+128
+],
+[
+"ght\" headers=\"Served-rate /100k\">334</td>\n</tr>\n",
+"</tbody>\n</table>\n\n</div>\n</div>\n</div>\n</figure",
+"",
+1024
+],
+[
+"/div>\n</figure>\n</div>\n</div>\n<p><em>Note.</em> ",
+". <em>Source:</em> BPJS Kesehatan Sample Data, r",
+"Patients and members without a recorded province, fewer than 10 sampled patients, are not shown",
+128
+],
+[
+"xref\">Table 20</a>). The median is 1 active year",
+". The measure is a lower bound on patient return",
+"",
+128
+],
+[
+" class=\"gt_row gt_right\" headers=\"Value\">1</td>\n",
+"</tr>\n</tbody>\n</table>\n\n</div>\n</div>\n</div>\n</",
+"",
+512
+],
+[
+"nd 4,272 a year from 2015 to 2024.</strong> The ",
+" (<a href=\"#fig-mort\" class=\"quarto-xref\">Figure",
+"weighted counts include every hospital claim with a stone code and discharge status died: the 287 inpatient claims of Table 23 and fewer than 10 other claims",
+128
+]
+]
+}

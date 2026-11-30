@@ -1,0 +1,56 @@
+# Methods {#sec-methods}
+
+## Outcomes and units {#sec-methods-outcomes}
+
+The paper describes outcomes for patients, claims and inpatient claims, with the unit named in each exhibit caption. Patient outcomes are the number and rate of patients served, the patient profile, the route to care, the procedure received, return in later calendar years, other conditions and the total verified amount for each patient. Claim outcomes are visit volume by service level, the setting, the hospital providing care, the verified amount and the INA-CBG group. Inpatient claim outcomes are length of stay, discharge status and referral. A patient is assigned to the group of the first applicable code and to the most invasive procedure the patient ever received (@sec-data-defs).
+
+## Weighting and rates {#sec-methods-weights}
+
+Each patient's sample weight comes from the patient's member record. The analysis applies the member weight once per patient without summing weights across claim rows, because claim rows for one patient can carry different weights. The weighted number of patients in a year is the sum of weights for patients with at least one claim in the year. The annual rate per 100,000 members divides the weighted patients by the national membership for the year. The rate over ten years divides the weighted patients from 2015 to 2024 by the weighted members of the sample (@sec-data-defs). The weighted volume of claims, such as visits by service level, sums claim-row weights, so the volume counts claims without counting patients.
+
+The paper reports weighted estimates without confidence intervals because the analysis uses the sample weights without applying a survey design with strata and clusters. The paper therefore reports the size of a difference between two rates and the sample count for each rate. The sample count shows the precision, and a rate with a small sample count should be read with caution.
+
+## Spending {#sec-methods-cost}
+
+Spending is the verified amount in FKL48 for hospital claims carrying a stone code. The verified amount is the amount BPJS Kesehatan verified and paid. The verified amount differs from the provider's bill, recorded in FKL47. Amounts are in nominal rupiah, without adjustment for inflation. To project yearly spending nationally, the analysis multiplies each claim amount by the claim weight and sums the products. The mean and median amount per claim are calculated from the claims of the sample. To measure the concentration of spending, the analysis ranks patients by the sum of each patient's verified amounts. The measure reports the share of total spending for the most expensive 1, 5, 10 and 20 per cent of patients. Spending covers hospital claims carrying a stone code and excludes primary care, care patients pay for outside JKN and other claims of the same patients.
+
+## Equity measures {#sec-methods-equity}
+
+Three measures compare patients with members. The representation index divides a category's share among patients by the category's share among members, so an index above 1 means the category is over-represented among patients. The inverse care law ratio divides the rate of patients served in the non-subsidised segments by the rate in the subsidised segments, with each rate weighted by the members of the segment [@hart1971]. The concentration index measures inequality in a rate across segments ranked from poorest to richest (PBI APBN, PBI APBD, PBPU, PPU and non-workers), weighted by members in each segment [@wagstaff1991; @kakwani1997]. The segment order is an assumption because the claims contain no household wealth data. The concentration index therefore describes variation by segment without measuring variation by wealth.
+
+The chi-square test uses sample counts to compare the share of patients with a procedure across the five segments, and Cramer's V measures the strength of the association. The report uses the age-standardised ratio from an earlier calculation of the same data without recalculating the ratio.
+
+## Assumptions {#sec-methods-assumptions}
+
+The paper relies on assumptions the claims cannot test (@tbl-assume). If an assumption is in doubt, the result can be read as a description of the claims alone, without inference about stones in the population.
+
+```{r}
+#| label: tbl-assume
+#| tbl-cap: "Assumptions of the paper, the reason for each assumption, and the consequence for the reading"
+# Table of the assumptions of the analysis. Reads nothing; writes nothing.
+tab(data.frame(
+  Assumption = c("A code in a hospital claim means that the patient had a stone or an obstruction of the urinary tract.",
+                 "The text of the INA-CBG group identifies the procedure.",
+                 "A calendar year with a stone claim counts as an active year, and two active years mean a return of the patient.",
+                 "The segment of a member orders the members from the poorest to the richest.",
+                 "The climate zone of a province describes the heat that the patients live in.",
+                 "The weighted membership file is the denominator of the rate over ten years.",
+                 "The verified amount is the cost of the claim to JKN."),
+  Reason = c("The sample records no results of imaging or of the passage of a stone.",
+             "The sample records no procedure code.",
+             "The sample records no date of a stone event that allows a better test.",
+             "The claims carry no income or wealth.",
+             "The sample carries no temperature, and the provinces are grouped by a coarse proxy.",
+             "The file holds the members of the ten years and no annual file by group.",
+             "The verified amount is the amount that BPJS Kesehatan paid after verification."),
+  Consequence = c("The patients are the patients that JKN serves with a coded stone, and the number is a lower bound of the people with a stone.",
+                  "A procedure of 2015 and 2016 is not detected, and a procedure with an unusual group name is missed.",
+                  "The return is a lower bound, because a return within the same year does not count.",
+                  "The concentration index describes the spread across segments and not the spread across wealth.",
+                  "A gradient between zones is a rough signal that mixes climate and access.",
+                  "The rate describes the proportion of members ever served.",
+                  "Spending excludes care paid outside JKN."),
+  check.names = FALSE))
+```
+
+*Note.* *Source:* this study.

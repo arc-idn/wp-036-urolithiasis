@@ -1,0 +1,47 @@
+# Introduction {#sec-intro}
+
+## Urinary stones and the burden of care {#sec-intro-disease}
+
+Urinary stone disease, or urolithiasis, is a common condition of the kidney and urinary tract, and the number of people treated for stones is rising in many parts of the world [@sorokin2017; @raheem2017]. A review of stone disease epidemiology reported prevalences of `r N$sorokin_na$text` in North America, `r N$sorokin_eu$text` in Europe and `r N$sorokin_as$text` in Asia. The review noted a need for more information about Asia and Africa [@sorokin2017]. In the 2007 to 2010 United States national survey, the prevalence of a self-reported history of kidney stones was `r N$scales_all$text`. Prevalence was `r N$scales_men$text` among men and `r N$scales_women$text` among women, and a history of stones was more common among people with obesity or diabetes [@scales2012]. Stone disease is more common in men, and the association with obesity and diabetes places stone disease alongside adult cardiometabolic conditions [@taylor2005; @curhan1998].
+
+Stones recur, and recurrence explains much of the cost of care. In a privately insured population of working-age adults in the United States, about one half of the first-time stone formers had a recurrence within five years, and more than `r N$saigal_1$text` of the adults were treated for stones in one year [@saigal2005]. In a randomised study of `r N$borghi_n$text` patients with a first calcium stone, `r N$borghi_rec_hi$text` of 99 patients who drank more water had a recurrence within five years, compared with `r N$borghi_rec_lo$text` of 100 patients who received no treatment [@borghi1996]. A systematic review of trials found that higher fluid intake halved the risk of a recurrent stone in patients with one past calcium stone, although the strength of the evidence was low [@fink2013]. Prevention can therefore be part of primary care as well as hospital care, and a hospital-only service addresses the stone and may leave the cause untreated.
+
+Treatment depends on equipment and specialists. Extracorporeal shock wave lithotripsy (ESWL) breaks stones from outside the body, ureteroscopy (URS) reaches the stone through the urinary tract, and percutaneous nephrolithotomy (PCNL) or open surgery removes large stones of the kidney. A systematic review of `r N$drake_n47$text` studies on treating stones of the upper ureter, including `r N$drake_n22$text` studies directly comparing URS with ESWL, found that URS cleared more stones in the short term and required fewer retreatments but required more adjunctive procedures, produced more complications and kept patients in hospital longer [@drake2017]. A review of treatment trends reported that URS has become widely used for small stones and that developing countries have been slower to adopt URS and continue to use PCNL at a steady rate [@raheem2017]. A stone blocking the ureter in the presence of infection is an emergency, and among `r N$borofsky_n$text` patients with sepsis and a ureteric stone in the United States, mortality was `r N$borofsky_nodec$text` without surgical decompression compared with `r N$borofsky_dec$text` with decompression [@borofsky2013]. Stones also affect the kidney itself, because `r N$rule_n$text` stone formers had a higher risk of a clinical diagnosis of chronic kidney disease than `r N$rule_ctrl$text` matched controls [@rule2009].
+
+Climate may add to the risk of stones. Heat and dehydration concentrate urine, and a claims study of `r N$tasian_n$text` patients in five metropolitan areas of the United States found the risk of presenting with a kidney stone rose with the daily mean temperature above 10°C [@tasian2014]. The south-eastern United States is known as a kidney stone belt, and a model projected that the share of the population in high-risk zones would grow as the climate warms [@brikowski2008]. Indonesia lies in the tropics, so climate varies less between provinces than in countries at high latitudes, and a provincial gradient in the claims could reflect access to care as much as the risk of stones.
+
+## The national insurance scheme and the claims recorded {#sec-intro-jkn}
+
+The national insurance scheme, *Jaminan Kesehatan Nasional* (JKN), is Indonesia's route to universal health coverage and pays for primary care and hospital services [@agustina2019]. BPJS Kesehatan administers JKN and releases claims from a sample of members for research [@fatimah2025]. Hospital claims record each admission and outpatient visit, including diagnosis fields, the payment group of the Indonesian case-base groups (INA-CBG), length of stay, discharge status and amount. Primary-care claims record each contact. The membership file records each member's segment, residence and registered facility.
+
+The claims record only contacts with a filed claim, along with the codes clinicians and coders enter. In the tenth revision of the International Classification of Diseases (ICD-10), N20 codes calculus of the kidney and ureter, N21 calculus of the lower urinary tract, N23 unspecified renal colic and N13 obstructive and reflux uropathy [@whoicd10]. A claims study therefore describes the patients JKN serves and the procedures JKN pays for. A claims study does not establish how many people in Indonesia have a stone, because a stone passing without a facility visit leaves no claim.
+
+Little is known from JKN claims about how many patients with urinary stones the scheme serves, who the patients are, where the patients live, how the patients reach care, which procedures the patients receive, how often the patients return, what the hospital stay and deaths look like, what the care costs or whether service is spread equally. The paper uses no survey source, so no population count can be set beside the patients served.
+
+## Research questions {#sec-rq}
+
+The paper asks eight research questions (@tbl-rq). The first covers the number of patients served and how patient numbers changed. The second describes who the patients are, and the third covers patients' residence and place of registration. The fourth traces how patients reach care, and the fifth describes procedures and patients' returns in later years. The sixth covers hospital stays, deaths, obstruction of the urinary tract and patients' other conditions, the seventh describes spending, and the eighth examines whether patients served and procedures are spread equally across sex, age, membership segments and provinces. @sec-framework explains what each question should show in claims and why.
+
+```{r}
+#| label: tbl-rq
+#| tbl-cap: "Research questions and the section of the Results that answers each question"
+# Table of the eight research questions with the section of the Results that answers each. Reads nothing; writes nothing.
+rq <- data.frame(
+  RQ = paste0("RQ", 1:8),
+  `Research question` = c(
+    "How many patients with urinary stones does JKN serve each year, and how has the number changed from 2015 to 2024?",
+    "Who are the patients by type of diagnosis, stone location, age, sex, membership segment and ward class, and how do the patients differ from the members of JKN?",
+    "Where do the patients live, which islands, provinces and climate zones have the lowest rate of patients served, and where are the patients registered for care?",
+    "How do the patients reach care: in primary care, in hospital outpatient clinics or in admissions, in which hospitals and after which referral?",
+    "Which procedures do the patients receive, how have the procedures changed since 2017, in which hospital classes are the procedures done and how many patients return in later years?",
+    "What do the claims show about the length of stay, the deaths, the obstruction of the urinary tract and the other conditions of the patients?",
+    "What do the claims cost JKN, on which services, how concentrated is the spending and how much does each type of procedure cost?",
+    "Are the patients served and the procedures spread equally across sex, age, membership segments and provinces?"),
+  `Evidence in the Results` = c("@sec-rq1", "@sec-rq2", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq6", "@sec-rq7", "@sec-rq8"),
+  check.names = FALSE)
+tab(rq)
+```
+
+*Note.* Urinary stones mean the codes N20, N21 and N23 of the tenth revision of the International Classification of Diseases (ICD-10), and obstructive uropathy means the code N13 [@whoicd10]. The paper reads a patient as a person with at least one of the four codes in a hospital claim or a primary-care claim (@sec-data-defs). *Source:* this study.
+
+The estimates describe patients and contacts in the regular sample, weighted to the national projection of JKN members, unless the text names a sample count. The paper does not estimate the number of people in Indonesia who have a urinary stone.

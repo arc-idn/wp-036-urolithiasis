@@ -1,0 +1,20 @@
+## A.6 Revision history {.unnumbered #sec-app-history}
+
+```{r}
+#| label: tbl-history
+#| tbl-cap: "Editions of the report and what changed in each edition"
+# Formal revision history of the report. Reads the register of numbers (R/10_numbers.R); writes nothing.
+tab(data.frame(
+  Edition = 1:6,
+  Date = c("21 June 2026", "3 July 2026", "8 November 2026", "20 November 2026", "24 November 2026", "26 November 2026"),
+  `What changed` = c(
+    "First edition: ten-year weighted analysis of urinary stones in JKN claims, in English and Indonesian.",
+    "Second edition: English, Indonesian and an executable edition, with the foundation layer, the referral gate, the service deserts, the rates by province and segment, the concentration index and the age-standardised ratio.",
+    paste0("Factual corrections. The shares of other conditions divide by the ", N$n_hosp_pts$text, " patients with at least one hospital claim. The table of the number of conditions is rebuilt from the raw hospital diagnosis rows, a missing field counting as no diagnosis, so the count of three or more conditions is ", N$cc3$text, " and no longer ", N$cc3_old$text, ". The spending of 2024 is IDR ", N$cost24$text, " billion and no longer IDR 4,222.4 billion. The concentration index follows the locked method, and the cleaning and the tables re-run from the files of the project folder."),
+    paste0("Rewritten as a paper with an abstract, eight research questions, a framework with seven hypotheses, a data and a methods chapter, results by question, a discussion, data still required, answers to the questions, ", N$n_refs$text, " checked references and an appendix. All ", N$n_fig_ed3$text, " figure files and ", N$n_tab_ed3$text, " companion tables of edition 3 are kept. ", N$n_corr$text, " statements and labels are corrected (Appendix A.1), the districts of the table of the districts are named through the crosswalk of BPS, and the tables of the inverse care law ratio, of the sensitivity of the scan of other conditions and of the checks of the claim rows are added from objects already in the data. The English wording passed through a final language pass."),
+    "Reader language: builder terms and references to builder appendices removed from the reader's text; no number changed.",
+    "English wording revised throughout under the ARC Editorial Standard (substantive prose edit). Numbers, exhibits and pages unchanged."),
+  check.names = FALSE))
+```
+
+*Note.* The numbers of figure files and tables in the rows of the earlier editions are the numbers of those editions. *Source:* this study.

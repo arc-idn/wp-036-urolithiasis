@@ -1,0 +1,63 @@
+# Data {#sec-data}
+
+## The sample and the cohort {#sec-data-sample}
+
+The analysis uses the regular sample of the BPJS Kesehatan Sample Data, a one per cent sample of JKN households, from 2015 to 2024. The sample holds `r N$n_members$text` members, and the sample weight (PSTV15) projects the sample members to the national membership of JKN [@fatimah2025]. Each member has a person identifier, so claims for the same member can be linked across years and between primary care and hospital. The paper uses the regular sample because the sample was drawn from member households, so the membership file can serve as the denominator of the rates.
+
+The cohort includes patients identified through the diagnosis fields of hospital claims. The analysis scanned every hospital claim for sample members, and `r N$n_any_fkrtl$text` members had at least one hospital claim over the ten years. A patient is a sample member with at least one hospital claim carrying one of the codes N20, N21, N23 or N13 in a diagnosis field, regardless of the claim's purpose. The analysis then added the patients' primary-care contacts carrying one of the four codes. The cohort holds `r N$n_pat$text` patients, representing `r N$wt_pat$text` weighted patients (@tbl-cohort). The cohort excludes members seen with a stone only in primary care because no hospital claim for such a member carries a code. The cohort therefore cannot describe patients seen only in primary care.
+
+## Definitions and measures {#sec-data-defs}
+
+::: {.def-box}
+**Urolithiasis case.** A patient has a code N20 (calculus of the kidney and ureter), N21 (calculus of the lower urinary tract) or N23 (unspecified renal colic), or the code N13 (obstructive and reflux uropathy) as a marker of obstruction, in the admission diagnosis (FKL15A), in the main diagnosis fields (FKL16, FKL17A, FKL18) or in the list of secondary diagnoses (SDX) of a hospital claim. The first field containing a code is read, so an empty admission diagnosis in the early years does not remove a patient. The primary-care claims carry the code in the main diagnosis (FKP15).
+:::
+
+The unit of analysis varies by exhibit, and each caption names the unit. A patient is one person counted once in a year or in the cohort, a claim is one row of the hospital or primary-care files, and an inpatient claim is one admission. The weight projects sample figures nationally, and exhibits label each sample count.
+
+The analysis uses five measures of patient numbers and the rate of patients served. Patients served in a year are the unique patients with at least one stone claim in the year, weighted. The annual rate of patients served per 100,000 members divides the year's weighted patients by the number of JKN members in the same year, taken from the national council for social security (DJSN). Patients with a first contact are patients whose first claim in the sample falls in the year. The first year, 2015, is left-censored because earlier claims are not in the sample. The rate of patients served over ten years divides the weighted patients from 2015 to 2024 by one weighted membership file. The rate therefore describes the proportion of members ever served, not an annual rate. The analysis uses the ten-year rate for provinces, islands, climate zones, sexes, age groups and membership segments because the file lacks annual membership for the groups.
+
+A patient is assigned to one diagnostic group by the first applicable code in the order N20, N21, N23 and N13. The group "Other" holds patients whose codes appear only in the list of secondary diagnoses, where no three-character group was read. The location of the stone is read from the four-character code of the main diagnosis (FKL16) when the claim carries the digit, so many patients have an unspecified location.
+
+::: {.def-box}
+**Procedures and modality.** The sample does not record procedure codes, so the analysis reads the procedure from the claim's INA-CBG group text (FKL19A). ESWL is the group "extracorporeal shockwave lithotripsy", endoscopic or URS procedures are the groups of transurethral procedures and of endoscopy of the urinary tract, and upper tract surgery (PCNL or open surgery) is the group of procedures on the upper urinary tract. The analysis classifies each patient by the most invasive modality the patient ever received. Group text is available only from 2017, and groups appear as numeric codes before 2017, so procedures in 2015 and 2016 go undetected.
+:::
+
+Contribution status determines the membership segment. The segments are subsidised members whose contributions are paid by the central government (PBI APBN) or regional governments (PBI APBD), self-paying informal members (PBPU), wage earners and employers in the formal sector (PPU), and non-workers such as pensioners. The analysis labels the first two segments subsidised and the other three non-subsidised.
+
+## Checks of the data {#sec-data-checks}
+
+The analysis ran eight data checks, and the checks limit what the paper can say (@tbl-checks). The checks compare claim rows with summary tables and test empty fields, amounts and rate denominators. Appendix A.4 reports how often the admission diagnosis field was empty by year, the verified amount per claim by year and the arithmetic checks of the tables (@tbl-check-fkl15a, @tbl-check-amount and @tbl-qa).
+
+```{r}
+#| label: tbl-checks
+#| tbl-cap: "Checks of the data and what each check means for the reading of the results"
+# Table of the checks of the data: result of each check, computed at the render. Reads the checks CK (R/09_checks.R); writes nothing.
+tab(data.frame(
+  Check = c("Claim rows of the patients against the summary tables", "Hospital claims of the patients that carry a stone code",
+            "Empty admission diagnosis (FKL15A)", "Verified amount of the hospital claims", "Amount per claim by year",
+            "Weighted membership file against the national membership", "Referral and registration tables", "Counts and amounts of an earlier calculation"),
+  Result = c(
+    paste0("The claim rows hold ", N$n_rows$text, " hospital claims of ", N$n_pat$text, " patients, and every patient has at least one claim. The rows by year and setting that carry a stone code equal the counts of the summary tables."),
+    paste0(N$n_stone_claims$text, " claims, of which ", N$n_out_claims$text, " are outpatient claims and ", N$n_inp_claims$text, " are inpatient claims."),
+    paste0("Empty on ", N$na15_total$text, " of the ", N$n_rows$text, " claims (", N$na15_share$text, "), on every claim of 2015 and 2016, on ", N$na15_2017$text, " of the claims of 2017 and on ", N$na15_2018$text, " of the claims of 2018, and on no claim from 2019. ",
+           N$na15_pts$text, " patients have no admission diagnosis on any claim."),
+    paste0("All ", N$n_stone_claims$text, " claims with a stone code carry a positive verified amount."),
+    paste0("The median amount of a claim falls from IDR ", N$med16$text, " in 2016 to IDR ", N$med17$text, " in 2017, and the mean amount falls from IDR ", N$mean16$text, " to IDR ", N$mean17$text, " in the same step."),
+    paste0("The weighted membership file holds ", N$w_members$text, " million members, and the national membership of 2024 is ", N$djsn24$text, " million; the file is ", N$mem_excess$text, " larger."),
+    paste0("The member records of the registration table number ", N$mf_records$text, " for ", N$n_pat$text, " patients, one record for each patient and year; the referral tables count the ", N$ref_inp_all$text, " inpatient claims of the patients of every diagnosis."),
+    "The spending by year, which equals an earlier calculation of the same data, and the episode counts of the referral gate return from the raw claim rows."),
+  `What the check means` = c(
+    "The tables of the paper rest on the same claims as the claim rows.",
+    "Hospital spending and length of stay describe the claims that carry a stone code, and not all claims of the patients.",
+    "The scan reads the next field, so no patient is lost; the scan of other conditions reads FKL15A and the secondary diagnoses only, so the shares of other conditions are lower bounds.",
+    "The amount is the verified amount of BPJS Kesehatan, and every claim in scope has an amount.",
+    "The series of the amount per claim starts a new level in 2017, so the paper compares the amount per claim from 2017; the totals of 2015 and 2016 stay in the tables.",
+    "The weighted membership file pools the members of the ten years, so the rate over ten years is a proportion of members and not an annual rate.",
+    "The registration table counts records, not patients, and the referral tables describe all inpatient claims of the patients.",
+    "The spending by year and the episode counts of the referral gate are reproduced from the claim rows."),
+  check.names = FALSE))
+```
+
+*Note.* The checks use the patients' hospital claims and the summary tables. *Source:* this study.
+
+The checks identify three limits. First, the cohort relies on hospital claims, so the paper describes patients who reach a hospital. Second, the scan of other conditions reads the admission diagnosis field, and the field is empty for the early years. The scan therefore understates the frequency of other conditions among patients from 2015 to 2018. Reading the three other main diagnosis fields as well would identify more conditions (@sec-rq6). Third, the analysis detects procedures only from 2017, so the procedure trend starts in 2017.

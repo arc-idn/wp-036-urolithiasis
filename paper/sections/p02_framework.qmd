@@ -1,0 +1,44 @@
+# Conceptual framework and hypotheses {#sec-framework}
+
+## From a stone in the community to a record in the claims {#sec-fw-path}
+
+A urinary stone enters the claims only after several steps, each limiting who appears in the claims (@fig-framework). The stone must cause symptoms or a finding, the person must be enrolled in JKN and reach a facility, and the clinician must enter a code for the stone or obstruction of the urinary tract. A hospital claim must then follow for the patient to enter the cohort, because hospital claims identify the cohort (@sec-data-defs). The claims record contacts, procedures and amounts. The claims do not record stones that pass without a visit, care paid outside JKN or people who are not enrolled.
+
+```{r}
+#| label: fig-framework
+#| fig-cap: "**A patient enters the claims through enrolment, a visit and a coded diagnosis, and each step records a different part of the care.** Unit: conceptual diagram, not an estimated flow of patients. H1 to H7 mark the hypotheses that each step is expected to show (@tbl-hyp). Source: this study."
+#| fig-height: 4.6
+# Conceptual diagram of the pathway from a stone in the community to a record in the claims. Reads nothing; writes nothing.
+f_framework()
+```
+
+*Note.* The diagram identifies what the claims can show at each step. The lower-row boxes show what the claims record, and the dashed box shows what the claims cannot record.
+
+## Hypotheses {#sec-fw-hyp}
+
+The paper states seven hypotheses about what claims should show if stone disease in the sample follows patterns from published studies and if JKN serves members equally. The hypotheses were written after earlier results from the same data had been seen. The Results can therefore confirm only what those results already showed, and the paper does not present the hypotheses as tests registered in advance. The Discussion assesses each hypothesis against the evidence and classifies the hypothesis as supported, partly supported or not supported (@tbl-hyp).
+
+```{r}
+#| label: tbl-hyp
+#| tbl-cap: "Hypotheses, what the claims should show, and the section of the Results with the evidence"
+# Table of the seven hypotheses with the expected pattern in the claims and the section of the Results with the evidence. Reads nothing; writes nothing.
+hyp <- data.frame(
+  Hypothesis = paste0("H", 1:7),
+  `What the claims should show` = c(
+    "Men and adults aged 40 to 59 years are over-represented among the patients, and the rate of patients served is higher in men and in middle age than in women and in young people.",
+    "The rate of patients served over ten years is higher in provinces of hot and dry climate than in cool provinces, and the difference is moderate because Indonesia is tropical; the claims cannot separate climate from access to care.",
+    "Most patients are seen in hospital, and primary care records a minority of the contacts, because stones need imaging and procedures that primary care does not offer.",
+    "Fewer than a quarter of the patients ever receive a procedure, endoscopic procedures outnumber lithotripsy, procedures concentrate in hospital classes B and C, and about a fifth of the patients have claims in two or more calendar years.",
+    "Spending concentrates: procedures account for about half of the spending although only a minority of the patients receive a procedure, and the most expensive tenth of the patients account for about half of the spending.",
+    "Hypertension, urinary tract infection and diabetes are common among the patients, and obstruction of the urinary tract is coded for about a tenth of the patients.",
+    "Members of the subsidised segments have a lower rate of patients served and a lower rate of procedures than members of the other segments, in line with the inverse care law [@hart1971]."),
+  `Evidence in the Results` = c("@sec-rq2 and @sec-rq8", "@sec-rq3", "@sec-rq4", "@sec-rq5", "@sec-rq7", "@sec-rq6", "@sec-rq8"),
+  check.names = FALSE)
+tab(hyp)
+```
+
+*Note.* The membership segments are described in @sec-data-defs. The inverse care law states that the availability of good medical care varies inversely with the need of the population for the care [@hart1971]. *Source:* this study.
+
+Each hypothesis draws on a published pattern or a feature of JKN. Hypothesis H1 draws on the higher prevalence of stones in men in a United States national survey [@scales2012]. Hypothesis H2 draws on studies of heat and stones [@tasian2014; @brikowski2008] and predicts a moderate difference because a study within one tropical country compares provinces with similar temperatures. Hypothesis H3 reflects the need for imaging and procedures, and hypothesis H4 reflects the choice between lithotripsy and ureteroscopy and the recurrence of stones [@drake2017; @raheem2017; @saigal2005]. Hypothesis H5 reflects the cost of procedures, H6 draws on the associations of stones with diabetes, obesity, gout and kidney disease [@taylor2005; @curhan1998; @kramer2002; @rule2009], and hypothesis H7 reflects the design of JKN, where each member's segment determines who pays the contribution.
+
+The claims limit what each hypothesis test can establish. A higher rate of patients served in a province can mean more stones or more access to hospitals, and a lower rate in a segment can mean fewer stones or less access. The paper therefore interprets differences in the rate of patients served as signals of who the scheme reaches, and differences in the rate of procedures between segments as a possible sign of unequal access the claims cannot confirm.

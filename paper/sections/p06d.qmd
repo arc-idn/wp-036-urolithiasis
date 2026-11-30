@@ -1,0 +1,272 @@
+## RQ7: What do the claims cost JKN? {#sec-rq7}
+
+### Spending by year {#sec-rq7-year}
+
+**The verified amount of hospital claims with a stone code rose from IDR `r N$cost15$text` billion in 2015 to IDR `r N$cost24$text` billion in 2024. The ten-year sum is IDR `r N$cost_all$text` billion.** The 2015 to 2024 sum is a national projection in nominal rupiah of the verified amount (FKL48) of claims with a stone code (@tbl-spend). The sample contains IDR `r N$ins24$text` billion for 2024. The amount per claim shifted to a new level in 2017. The mean amount per claim was IDR `r N$mean17$text` in 2017 and IDR `r N$mean24$text` in 2024, and the median amount per claim was IDR `r N$med24$text` in 2024, so the paper compares amounts per claim from 2017 and treats the totals for 2015 and 2016 with caution.
+
+```{r}
+#| label: tbl-spend
+#| tbl-cap: "Annual hospital spending on claims with a stone code, in the sample and as national projection. Unit: IDR billion of the verified amount (FKL48) per year"
+# Table 8.0a: annual FKRTL spending (FKL48) in the sample and as national projection. Reads A$spend_by_year (recomputed from data/hospital_claims.rds in R/02_corrections.R);
+# writes outputs/tables/T8_0a_annual_spending.csv.
+sp8 <- A$spend_by_year
+d8 <- data.frame(Year = sp8$yr, `Claims (sample)` = sp8$n_claims, `In-sample spending (IDR billion, FKL48)` = sp8$insample_bil,
+                 `National-projection spending (IDR billion, FKL48)` = sp8$national_bil, `Mean cost/claim (IDR)` = sp8$mean_cost, check.names = FALSE)
+addXL("T8_0a_annual_spending", d8)
+ctab(d8)
+```
+
+*Note.* Values recalculated from patients' claim rows match an earlier calculation of the same data. The national projection multiplies each claim amount by the claim weight. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Procedures as a driver of the spending {#sec-rq7-proc}
+
+**Procedures account for IDR `r N$proc_cost$text` billion, or `r N$proc_cost_share$text` of spending, although only `r N$proc_pct$text` of the patients received a procedure.** Spending on procedures rose from IDR `r N$pc17$text` billion in 2017 to IDR `r N$pc24$text` billion in 2024. Procedures accounted for `r N$pc24_share$text` of spending in 2024 (@fig-costyear and @tbl-costyear). The share of spending on procedures supports hypothesis H5.
+
+```{r}
+#| label: fig-costyear
+#| fig-cap: "**Procedures account for about half of the spending on claims with a stone code from 2018 onward.** Unit: IDR billion of the verified amount (FKL48) per year, weighted; procedures are a part of the total. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.8
+# Figure: procedure cost against total stone cost per year (verified amount, FKL48). Reads A$proc_cost_year; writes outputs/tables/H1_biaya_prosedur_vs_total.csv.
+dc <- A$proc_cost_year
+addXL("H1_biaya_prosedur_vs_total", dc)
+dcl <- dc |> select(yr, `Procedure cost (ESWL/URS/PCNL)`=proc_bil, `Total stone cost`=all_uro_bil) |>
+  pivot_longer(-yr, names_to="kategori", values_to="bil")
+ggplot(dcl, aes(yr, bil, fill=kategori)) + geom_col(position="identity", alpha=.85, width=.7) +
+  scale_fill_manual(values=c("Total stone cost"=NAVY,"Procedure cost (ESWL/URS/PCNL)"=TEAL), name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  guides(fill=guide_legend(nrow=1)) +
+  labs(x=NULL, y="Billion IDR (FKL48)") + th()
+```
+
+```{r}
+#| label: tbl-costyear
+#| tbl-cap: "Spending per year, procedures against total. Unit: IDR billion of the verified amount (FKL48)"
+# Table 8.0: spending per year. Reads A$proc_cost_year.
+ctab(A$proc_cost_year |> transmute(Year=yr, `Procedure cost (IDR billion)`=proc_bil, `Total stone cost (IDR billion)`=all_uro_bil,
+   `Procedure claims`=n_proc_claims))
+```
+
+*Note.* The analysis identifies procedure claims from the group text for ESWL, endoscopic procedures and upper tract surgery, available from 2017. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The mean verified amount per claim is IDR `r N$uc_eswl$text` for ESWL, IDR `r N$uc_urs$text` for an endoscopic procedure and IDR `r N$uc_open$text` for upper tract surgery.** The median amounts are IDR `r N$ucm_eswl$text`, IDR `r N$ucm_urs$text` and IDR `r N$ucm_open$text`, respectively (@fig-unitcost and @tbl-unitcost). All amounts are per claim. The three groups of patients differ in stone size and location, so the comparison does not show which modality costs less for the same patient. A systematic review found more retreatments after ESWL than after URS for upper ureter stones [@drake2017]. A retreatment adds to a patient's cost but does not appear in the amount of a single claim.
+
+```{r}
+#| label: fig-unitcost
+#| fig-cap: "**Upper tract surgery costs the most per claim, and ESWL costs the least.** Unit: mean verified amount (FKL48) per procedure claim in IDR. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-height: 3.4
+# Figure: mean cost per claim by procedure modality (FKL48). Reads A$proc_unit_cost; writes outputs/tables/H1_biaya_per_modalitas.csv.
+uc <- A$proc_unit_cost |> filter(!is.na(modalitas)) |> mutate(modalitas=fct_reorder(modalitas,mean_cost))
+addXL("H1_biaya_per_modalitas", A$proc_unit_cost)
+ggplot(uc, aes(mean_cost, modalitas, fill=modalitas)) + geom_col(width=.6) +
+  geom_text(aes(label=rp(mean_cost)), hjust=-0.05, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=MOD_COLS, guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale(),prefix="IDR "), expand=expansion(mult=c(0,.28))) +
+  labs(x="Mean cost per claim (FKL48)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-unitcost
+#| tbl-cap: "Cost per claim by procedure modality. Unit: IDR of the verified amount (FKL48)"
+# Table 8.0b: cost per claim by modality. Reads A$proc_unit_cost.
+ctab(A$proc_unit_cost |> filter(!is.na(modalitas)) |> transmute(`Modality`=modalitas, `Claims`=n_claims,
+   `Mean cost/claim (IDR)`=mean_cost, `Median cost/claim (IDR)`=median_cost, `Total (IDR billion, FKL48)`=total_bil_idr))
+```
+
+*Note.* The comparison covers procedure claims in the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2017-2024.
+
+### Composition and concentration of the spending {#sec-rq7-comp}
+
+**Inpatient stays without a procedure are the largest spending category, at IDR `r N$cat_inp$text` billion; endoscopic procedures follow at IDR `r N$cat_urs$text` billion.** Outpatient visits cost IDR `r N$cat_out$text` billion, upper tract surgery IDR `r N$cat_open$text` billion and ESWL IDR `r N$cat_eswl$text` billion (@fig-costcat). The minor procedure on and through the urethra is the largest INA-CBG group at IDR `r N$cbg1$text` billion, followed by ESWL at IDR `r N$cbg2$text` billion (@tbl-cbg).
+
+```{r}
+#| label: fig-costcat
+#| fig-cap: "**Inpatient stays without a procedure carry the largest part of the spending, ahead of endoscopic procedures.** Unit: IDR billion of the verified amount (FKL48) by service category, cumulative 2015-2024, weighted. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: spending by service category, cumulative 2015-2024 (FKL48). Reads A$cost_setting; writes outputs/tables/H2_biaya_kategori.csv.
+cs <- A$cost_setting |> mutate(kategori=fct_reorder(kategori,total_bil_idr))
+addXL("H2_biaya_kategori", A$cost_setting)
+ggplot(cs, aes(total_bil_idr, kategori, fill=kategori)) + geom_col(width=.66) +
+  geom_text(aes(label=paste0("IDR ",formatC(total_bil_idr,format="f",big.mark=",",digits=1)," bn")), hjust=-0.05, size=2.9, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=colorRampPalette(c(NAVY,BLUE,TEAL,AMBER,RED))(nrow(cs)), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.26)), limits=c(0,NA)) +
+  labs(x="Billion IDR (FKL48)", y=NULL) + th()
+```
+
+**The most expensive tenth of the patients accounts for `r N$top10_share$text` of spending, and the most expensive one per cent accounts for `r N$top1_share$text`.** The most expensive fifth accounts for `r N$top20_share$text` (@fig-pareto). Hypothesis H5 is supported. The concentration shows that a minority of patients, those with procedures or with repeated admissions, drive the spending.
+
+```{r}
+#| label: fig-pareto
+#| fig-cap: "**The most expensive tenth of the patients carries half of the spending.** Unit: per cent of the total verified amount (FKL48) carried by the most expensive 1, 5, 10 and 20 per cent of the patients. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.4
+# Figure: share of spending borne by the most expensive patients. Reads A$pareto; writes outputs/tables/H2_pareto.csv.
+pp <- A$pareto |> mutate(lab=paste0("Top ",top_pct,"%"))
+addXL("H2_pareto", A$pareto)
+ggplot(pp, aes(factor(lab, levels=paste0("Top ",c(1,5,10,20),"%")), spend_share)) +
+  geom_col(fill=NAVY, width=.6) +
+  geom_text(aes(label=paste0(spend_share,"%")), vjust=-0.4, size=3.2, color=NAVY, fontface="bold") +
+  scale_y_continuous(limits=c(0,100), expand=expansion(mult=c(0,.10))) +
+  labs(x="Most expensive patient group", y="% of total stone cost") + th()
+```
+
+```{r}
+#| label: tbl-cbg
+#| tbl-cap: "The 12 INA-CBG groups with the highest spending. Unit: claims in the sample and IDR of the verified amount (FKL48)"
+# Table 8.1: the 12 INA-CBG groups with the highest spending. Reads A$cbg_top; writes outputs/tables/H2_cbg_top12.csv.
+cg <- A$cbg_top |> head(12) |> mutate(Rank=row_number()) |>
+  transmute(Rank, `INA-CBG (FKL19A)`=cbg, `Claims (sample)`=n_claims, `Total cost (IDR billion, FKL48)`=total_bil_idr, `Mean cost/claim`=mean_cost)
+addXL("H2_cbg_top12", cg)
+gfmt(gt::gt(cg) |>
+  gt::fmt_number(columns=`Claims (sample)`,decimals=0,use_seps=TRUE) |>
+  gt::fmt_number(columns=`Total cost (IDR billion, FKL48)`,decimals=2) |>
+  gt::fmt_currency(columns=`Mean cost/claim`,currency="IDR",decimals=0,sep_mark=",") |>
+  gt::data_color(columns=`Total cost (IDR billion, FKL48)`,colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)) |>
+  gt::tab_style(style=list(gt::cell_fill(color="#F1E3C6"),gt::cell_text(weight="bold")),locations=gt::cells_body(rows=Rank<=3)))
+```
+
+*Note.* The table ranks groups by the verified amount from 2015 to 2024. The first three rows are highlighted. Two groups use numeric codes from before 2017 (599 and 631). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+## RQ8: Are the patients and the procedures spread equally? {#sec-rq8}
+
+### Sex and age {#sec-rq8-sexage}
+
+**The rate of patients served over ten years is `r N$sr_male$text` per 100,000 men and `r N$sr_female$text` per 100,000 women, a ratio of `r N$sr_ratio$text`. The rate is highest at ages 40 to 59, at `r N$sr_4059$text`.** The rate is `r N$sr_u18$text` under 18 years, `r N$sr_1839$text` at 18 to 39 years and `r N$sr_60$text` at 60 years and older (@fig-sexage and @tbl-sexage). The higher rates in men and in middle age both support hypothesis H1.
+
+```{r}
+#| label: fig-sexage
+#| fig-cap: "**The rate of patients served is higher in men than in women and peaks at 40 to 59 years.** Unit: weighted unique patients per 100,000 members of the group over ten years. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: rate of patients served by sex and age group. Reads A$served_rate_sex and A$served_rate_age; writes outputs/tables/I2_served_rate_sex.csv and I2_served_rate_usia.csv.
+sx <- A$served_rate_sex |> transmute(grup=sex_lab, rate=rate_per100k, dim="Sex")
+ag <- A$served_rate_age |> transmute(grup=as.character(ak), rate=rate_per100k, dim="Age group")
+sa <- bind_rows(sx, ag)
+addXL("I2_served_rate_sex", A$served_rate_sex)
+addXL("I2_served_rate_usia", A$served_rate_age)
+ggplot(sa, aes(grup, rate, fill=dim)) + geom_col(width=.66) +
+  geom_text(aes(label=fmt(rate)), vjust=-0.4, size=3, color=NAVY, fontface="bold") +
+  facet_wrap(~dim, scales="free_x") +
+  scale_fill_manual(values=c("Sex"=BLUE,"Age group"=TEAL), guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.16))) +
+  labs(x=NULL, y="Per 100,000 JKN members") + th()
+```
+
+```{r}
+#| label: tbl-sexage
+#| tbl-cap: "Rate of patients served over ten years by sex and age group. Unit: unique patients per 100,000 members"
+# Table 9.1: rate of patients served by sex and age. Reads A$served_rate_sex and A$served_rate_age.
+ctab(bind_rows(
+  A$served_rate_sex |> transmute(Dimension="Sex", Group=sex_lab, `Patients (weighted)`=uro_wt, `Served-rate /100k`=rate_per100k),
+  A$served_rate_age |> transmute(Dimension="Age group", Group=as.character(ak), `Patients (weighted)`=uro_wt, `Served-rate /100k`=rate_per100k)))
+```
+
+*Note.* The denominator is the weighted count of group members in the regular sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Membership segments {#sec-rq8-segment}
+
+**The rate of patients served over ten years is `r N$icl_nonpbi$text` per 1,000 members in the non-subsidised segments and `r N$icl_pbi$text` in the subsidised segments, so the rate is `r N$icl$text` times as high in the non-subsidised segments.** The self-paying segment has `r N$seg_pbpu$text` patients served per 1,000 members, compared with `r N$seg_nw$text` among non-workers, `r N$seg_ppu$text` among wage earners and `r N$seg_apbn$text` (PBI APBN) and `r N$seg_apbd$text` (PBI APBD) in the two subsidised segments (@fig-ses). The rate of patients with a procedure follows the same order, at `r N$procr_nonpbi$text` per 100,000 members in non-subsidised segments against `r N$procr_pbi$text` in subsidised segments, a ratio of `r N$procr_ratio$text` (@fig-sesproc). Hypothesis H7 is supported. The gap may reflect fewer stones, less access to hospitals or both. The claims cannot separate the causes, but a gap of this size between segments is the pattern described by the inverse care law [@hart1971].
+
+```{r}
+#| label: fig-ses
+#| fig-cap: "**Members of the subsidised segments are served at about one third of the rate of the other segments.** Unit: weighted unique patients per 1,000 members of the segment over ten years. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: rate of patients served by membership segment (PBI against non-PBI). Reads A$ses_gradient; writes outputs/tables/I2_ses_gradient.csv.
+sg <- A$ses_gradient |> filter(!is.na(segmen)) |> mutate(segmen=fct_reorder(seg_en(segmen),rate_per1000))
+addXL("I2_ses_gradient", A$ses_gradient |> select(segmen,pbi,uro_wt,genpop_wt,rate_per1000))
+ggplot(sg, aes(rate_per1000, segmen, fill=pbi)) + geom_col(width=.62) +
+  geom_text(aes(label=rate_per1000), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.14)), limits=c(0,NA)) +
+  labs(x="Patients served per 1,000 JKN members", y=NULL) + th()
+```
+
+```{r}
+#| label: fig-sesproc
+#| fig-cap: "**Members of the subsidised segments receive a procedure at about one third of the rate of the other segments.** Unit: weighted unique patients with a procedure per 100,000 members of the segment over ten years. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: procedure access by membership segment. Reads A$ses_gradient_proc; writes outputs/tables/I2_ses_gradient_prosedur.csv.
+sgp <- A$ses_gradient_proc |> filter(!is.na(segmen)) |> mutate(segmen=fct_reorder(seg_en(segmen),rate_per100k))
+addXL("I2_ses_gradient_prosedur", A$ses_gradient_proc |> select(segmen,pbi,proc_wt,genpop_wt,rate_per100k))
+ggplot(sgp, aes(rate_per100k, segmen, fill=pbi)) + geom_col(width=.62) +
+  geom_text(aes(label=fmt(rate_per100k)), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c("PBI (subsidised)"=AMBER,"Non-PBI"=NAVY), name=NULL) +
+  scale_x_continuous(expand=expansion(mult=c(0,.16)), limits=c(0,NA)) +
+  labs(x="Patients with procedure per 100,000 JKN members", y=NULL) + th()
+```
+
+### Tests of the gradient and the concentration index {#sec-rq8-tests}
+
+**Among the patients, the share ever admitted ranges from `r N$adm_lo$text` to `r N$adm_hi$text` across the segments, and the association between segment and share with a procedure is weak.** Across the five segments, the test of the share with a procedure gives a chi-square statistic of `r N$chi2$text` and Cramer's V of `r N$cramer$text`, indicating a weak association (@fig-sesgrad and @tbl-sesgrad). The concentration index is `r N$ci_inp$text` for the share of patients ever admitted and `r N$ci_proc$text` for the share with a procedure (@fig-ci and @tbl-ci). Both indices are close to zero because both measures are shares among patients. The indices therefore show similar shares of admissions and procedures across segments among patients who reach hospital. Inequality between segments lies in who becomes a patient, as the rates of patients served show, rather than in what patients receive.
+
+```{r}
+#| label: fig-sesgrad
+#| fig-cap: "**The share of patients ever admitted is similar across the membership segments.** Unit: weighted per cent of unique patients ever admitted, by membership segment. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: share of patients ever admitted by segment. Reads the patient table pt; writes outputs/tables/I3_ses_gradient.csv.
+seg_ord_m <- c("Bukan Pekerja","PBI APBD","PBI APBN","PBPU (Mandiri)","PPU")
+pses <- pt |> dplyr::filter(seg_lab %in% seg_ord_m)
+ses5 <- pses |> group_by(seg_lab) |>
+  summarise(n=dplyr::n(), pct_inp=100*sum(w[any_inp])/sum(w), .groups="drop") |>
+  mutate(seg_lab=factor(seg_lab, levels=seg_ord_m)) |> arrange(seg_lab)
+tp <- table(pses$seg_lab, pses$any_proc)
+chp <- suppressWarnings(chisq.test(tp, correct=FALSE)); cvp <- sqrt(as.numeric(chp$statistic)/(sum(tp)*(min(dim(tp))-1)))
+addXL("I3_ses_gradient", ses5)
+ggplot(ses5, aes(pct_inp, fct_rev(factor(seg_en(seg_lab), levels=seg_en(seg_ord_m))), fill=pct_inp)) + geom_col(width=.62) +
+  geom_text(aes(label=format(round(pct_inp,1),nsmall=1)), hjust=-0.1, size=3, color=NAVY, fontface="bold") +
+  scale_fill_gradient(low=AMBER, high=NAVY, guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.14))) +
+  labs(x="% ever hospitalised (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-sesgrad
+#| tbl-cap: "Share of patients ever admitted by membership segment. Unit: unique patients"
+# Table 9.3: share of patients ever admitted by segment. Reads the table built above.
+ctab(ses5 |> transmute(Segment=seg_en(seg_lab), Sample=n, `% ever hospitalised`=pct_inp))
+```
+
+*Note.* The unweighted chi-square test compares the share of patients with a procedure across the segments, while the table gives the weighted percentage. Cramer's V is small when the association is weak. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: fig-ci
+#| fig-cap: "**The concentration indices of admissions and of procedures among the patients are close to zero.** Unit: concentration index of the share of patients ever admitted and of the share with a procedure, across membership segments ranked from the poorest to the richest. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: Concentration Index by the ARC locked method. Reads pt, A$ses_gradient, A$ses_gradient_proc and R/arc_equity.R; writes outputs/tables/I3_conc_index.csv.
+# The denominator is always the general JKN members of the segment (genpop_wt), never the number of served patients.
+source("R/arc_equity.R")
+.r_inp  <- pt |> group_by(segmen=seg_lab) |> summarise(r=sum(w[any_inp])/sum(w), .groups="drop")
+.r_proc <- pt |> group_by(segmen=seg_lab) |> summarise(r=sum(w[any_proc])/sum(w), .groups="drop")
+.j_inp  <- A$ses_gradient      |> select(segmen, genpop_wt) |> left_join(.r_inp,  by="segmen")
+.j_proc <- A$ses_gradient_proc |> select(segmen, genpop_wt) |> left_join(.r_proc, by="segmen")
+ci_inp  <- arc_ci(.j_inp$segmen,  .j_inp$genpop_wt,  .j_inp$r,  index="kakwani")
+ci_proc <- arc_ci(.j_proc$segmen, .j_proc$genpop_wt, .j_proc$r, index="kakwani")
+ci6 <- tibble::tibble(
+  ukuran=c("CI ever hospitalised","CI procedure access (ESWL/URS/PCNL)"),
+  ci=c(ci_inp$CI, ci_proc$CI))
+addXL("I3_conc_index", ci6)
+ggplot(ci6, aes(ci, fct_rev(factor(ukuran, levels=ukuran)), fill=ci>0)) + geom_col(width=.55) +
+  geom_vline(xintercept=0, color=GREY, linewidth=.4) +
+  geom_text(aes(label=sprintf("%.3f", ci)), hjust=ifelse(ci6$ci<0,1.15,-0.15), size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c(`TRUE`=NAVY,`FALSE`=AMBER), guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(.16,.16))) +
+  labs(x="Concentration Index", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-ci
+#| tbl-cap: "Concentration index of admissions and procedures among the patients. Unit: index"
+# Table 9.4: Concentration Index. Reads the table built above.
+ctab(ci6 |> transmute(Measure=ukuran, `Concentration Index`=sprintf("%.3f", ci)))
+```
+
+*Note.* The index lies between -1 and 1, with values near zero indicating little concentration. The segment order is PBI APBN, PBI APBD, PBPU, PPU and non-workers. Segment rank is a proxy for economic position and does not measure household wealth (@sec-methods-equity). The analysis uses the shared Kakwani index, with members of each segment as weights. An index of the number of visits is not computed, because a mean number of visits is not a share between 0 and 1. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The age-standardised ratio, from an earlier calculation of the same data and not recomputed for this report, runs from `r N$as_lo$text` for non-workers to `r N$as_hi$text` for wage earners; the paper draws no conclusion from the ratio.** The ratio is relative to the composition of the cohort and is not an absolute rate because national age-specific denominators were unavailable (@tbl-agestd).
+
+```{r}
+#| label: tbl-agestd
+#| tbl-cap: "Age-standardised ratio by membership segment, from an earlier calculation of the same data, not recomputed for this report. Unit: patients and ratio"
+# Table 9.5: age-standardised ratio by segment, carried from edition 2 as printed.
+# Reads data/frozen/published_2026-07-03/T9_5_age_standardised_ratio.csv (the 3 July 2026 edition); writes outputs/tables/T9_5_age_standardised_ratio.csv.
+carried("T9_5_age_standardised_ratio.csv")
+```
+
+*Note.* Direct standardisation uses the age structure of the Indonesian population of 2020. The values come from an earlier calculation of the same data, not recomputed for the report. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

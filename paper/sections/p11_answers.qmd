@@ -1,0 +1,17 @@
+# Answers to the research questions {#sec-answers}
+
+**RQ1.** JKN served `r N$y24$text` weighted patients with urinary stones in 2024 versus `r N$y15$text` in 2015, at rates of `r N$rate24$text` versus `r N$rate15$text` per 100,000 members, with a dip in 2020 and 2021 whose cause the claims cannot identify (@sec-rq1).
+
+**RQ2.** The kidney and ureteric stone group (N20) accounts for `r N$grp_n20$text` of the patients. Of the patients, `r N$male_pat$text` are men and `r N$age4059$text` are aged 40 to 59 years. Children and members of the subsidised segments are under-represented compared with the membership (@sec-rq2).
+
+**RQ3.** Java accounts for `r N$isl_java$text` of the patients. The rate of patients served over ten years differs `r N$srp_ratio$text`-fold between provinces, from `r N$srp_low$text` to `r N$srp_top$text` per 100,000 members, and does not rise with climate-zone heat. The registered facility lies in the district of residence for `r N$mf_kab$text` of the patients' member records (@sec-rq3).
+
+**RQ4.** Of the patients, `r N$cov_fkrtl_only$text` were seen only in hospital and `r N$cov_both$text` at both levels. Outpatient claims account for `r N$setting_out$text` of hospital claims, and private hospitals filed `r N$own_priv$text` of the claims. Of the patients' inpatient claims, `r N$refgeo_same$text` stay within the district of the referring facility (@sec-rq4).
+
+**RQ5.** At some time, `r N$proc_pct$text` of the patients received a procedure; endoscopic procedures account for `r N$mod_urs$text` of patients with a procedure, and ESWL accounts for `r N$mod_eswl$text`. Hospitals of class C and class B accounted for `r N$pc_cb$text` of procedure claims. Claims span two or more calendar years for `r N$rec_pct$text` of patients (@sec-rq5).
+
+**RQ6.** The mean length of stay is about three days in the main groups, `r N$cfr$text` of the inpatient claims ended in death, obstructive uropathy was coded for `r N$n13_pct$text` of the patients, and hypertension was coded for `r N$com_ht$text` of the patients and urinary tract infection for `r N$com_uti$text` (@sec-rq6).
+
+**RQ7.** The verified amount of hospital claims with a stone code was IDR `r N$cost24$text` billion in 2024 and IDR `r N$cost_all$text` billion over the ten years. Procedures account for `r N$proc_cost_share$text` of spending. The mean amount is IDR `r N$uc_eswl$text` per ESWL claim and IDR `r N$uc_open$text` per claim of upper tract surgery. The most expensive tenth of the patients accounts for `r N$top10_share$text` of spending (@sec-rq7).
+
+**RQ8.** The rate of patients served over ten years is `r N$sr_ratio$text` times as high in men as in women and `r N$icl$text` times as high in the non-subsidised segments as in the subsidised segments, and the rate of procedures differs by a factor of `r N$procr_ratio$text`. Among the patients, admissions and procedures are spread nearly equally across the segments, with concentration indices of `r N$ci_inp$text` and `r N$ci_proc$text` (@sec-rq8).

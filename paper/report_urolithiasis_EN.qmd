@@ -1,0 +1,119 @@
+---
+title: "Urinary Stones in Health Insurance Claims, 2015-2024"
+subtitle: "Patients served, procedures, spending and equity, in the BPJS Kesehatan sample of national health insurance claims"
+author: "ARC Research Center, Non-Communicable Diseases"
+date: "2026-11-26"
+date-format: "D MMMM YYYY"
+pagetitle: "Urinary stones in JKN claims, 2015-2024 | ARC Institute"
+---
+
+```{=html}
+<!--
+==============================================================================
+Urinary stones (urolithiasis) in the National Health Insurance (JKN), 2015-2024  (canonical paper, English)
+
+HOW TO RUN IN RSTUDIO
+  1. Open "NCD-X-02.Rproj" (in the parent folder) in RStudio.
+  2. Open this file, analysis/report_urolithiasis_EN.qmd, and press Render (or run quarto render report_urolithiasis_EN.qmd in the analysis folder).
+     Output: analysis/report_urolithiasis_EN.html. The numbers behind every exhibit go to analysis/outputs/tables/ (one csv for each, with the names of
+     the earlier editions), all tables to analysis/outputs/urolithiasis_companion_tables.xlsx, and the register of every number in the text to
+     analysis/outputs/_numbers.csv. The render needs no database and no password. It takes about two minutes.
+  The paper starts from the aggregate tables of the engine (uro_jkn_aggregates.rds) and from the claim rows of the hospital claims of the patients
+  (data/hospital_claims.rds, written once by R/00_extract.R). The render checks the counts of the rows against the aggregate file and stops if they differ.
+
+FLOW
+  uro_jkn_aggregates.rds     the aggregate tables of the engine (list A and the patient table pt)
+  data/hospital_claims.rds   claim rows of the hospital claims of the patients (table of the number of conditions, spending by year, checks)
+  R/01_bundle.R              loads the aggregate file
+  R/02_corrections.R         comorbidity denominator, table of the number of conditions and spending by year from the raw rows
+  R/03_labels_en.R           English labels of the categories
+  R/04_setup.R               packages, options, ARC style (R/arc_style.R)
+  R/05_load.R                runs R/01 to R/03; palette, denominators, helpers
+  R/06_house.R               charts without a title of their own, table helper
+  R/07_text_helpers.R        number register of the text, table helper, run information
+  R/08_framework.R           the conceptual diagram
+  R/09_checks.R              checks of the claim rows, tests and arithmetic checks (Appendix A.4)
+  R/10_numbers.R             every number quoted in the text, registered once
+  R/11_workbook.R            companion workbook
+  sections/*.qmd             the chapters of the paper; references.bib and R/apa.csl the sources and their style
+  outputs/                   everything the render writes
+==============================================================================
+-->
+```
+
+```{r}
+#| label: setup
+#| include: false
+# Setup of the render: stops unless the render runs in the analysis folder (Quarto runs the chunks of a document in the folder of the document),
+# then runs the steps of the paper in order. Reads data/ and R/; writes outputs/.
+stopifnot(file.exists("report_urolithiasis_EN.qmd"))
+source(file.path("R", "04_setup.R"))             # step 4: packages, options, ARC style
+source(file.path("R", "05_load.R"))              # step 5: aggregate file, corrections, labels, palette, helpers
+source(file.path("R", "06_house.R"))             # step 6: charts without a title of their own, table helper
+source(file.path("R", "07_text_helpers.R"))      # step 7: number register, table helper, run information
+source(file.path("R", "08_framework.R"))         # step 8: the conceptual diagram
+source(file.path("R", "09_checks.R"))            # step 9: checks of the claim rows, tests and arithmetic checks
+source(file.path("R", "10_numbers.R"))           # step 10: every number quoted in the text, registered once
+source(file.path("R", "11_workbook.R"))          # step 11: companion workbook
+knitr::opts_chunk$set(dev = "svglite", fig.ext = "svg", fig.align = "center", out.width = "100%")   # vector figures
+```
+
+::: {.edition-line}
+**Edition 6, 26 November 2026.**
+
+**Author and analysis:** ARC Research Center, Non-Communicable Diseases.
+:::
+
+# Abstract {.unnumbered}
+
+**Background.** Urinary stones are common and often recur, and treatment depends on procedures available only in hospitals [@sorokin2017; @raheem2017]. Little is known from JKN claims about how many patients with urinary stones the national health insurance scheme serves, who the patients are, where the patients live, which procedures the patients receive, what the care costs and whether service is spread equally across membership segments and provinces.
+
+**Methods.** The analysis used the regular sample of the BPJS Kesehatan Sample Data, a one per cent sample of JKN households weighted to national projections, from 2015 to 2024. The cohort contains `r N$n_pat$text` patients with a code N20, N21, N23 or N13 in a hospital claim, representing `r N$wt_pat$text` weighted patients. The paper describes how many patients JKN served, patient profiles and geography, routes to care, procedures and patient returns, hospital stays, deaths and other conditions, and the amount verified by BPJS Kesehatan. The paper describes equity across sex, age, membership segments and provinces and reports weighted estimates without confidence intervals.
+
+**Findings.** JKN served `r N$y24$text` weighted patients in 2024 against `r N$y15$text` in 2015, a rate of `r N$rate24$text` per 100,000 members against `r N$rate15$text`, because the number of patients grew faster than membership. Among the patients, `r N$male_pat$text` were men and `r N$age4059$text` were aged 40 to 59 years compared with `r N$age4059_mem$text` of the members, and `r N$cov_fkrtl_only$text` were seen only in hospital. Of the patients, `r N$proc_pct$text` ever received a procedure, and endoscopic procedures were `r N$mod_urs$text` of the patients with a procedure against `r N$mod_eswl$text` for ESWL. The rate of patients served over ten years differed `r N$srp_ratio$text`-fold between provinces with a known code and was `r N$icl$text` times as high in the non-subsidised segments as in the subsidised segments. The verified amount of the hospital claims was IDR `r N$cost_all$text` billion over the ten years, and procedures accounted for `r N$proc_cost_share$text` of the amount.
+
+**Interpretation.** The claims record patients who reach a hospital, so the patient count is a lower bound on the number of people with a urinary stone. The gap between the subsidised and other segments is the largest difference in the claims, and the claims cannot show whether the gap means fewer stones or less access to hospitals. The claims identify the procedures JKN paid for but do not show hospital capacity or procedure results. The paper therefore does not support a conclusion on choosing between lithotripsy and endoscopic procedures.
+
+**Keywords:** urolithiasis; kidney stones; national health insurance; claims data; health care costs; health inequality; Indonesia; JKN
+
+{{< include sections/p01_introduction.qmd >}}
+
+{{< include sections/p02_framework.qmd >}}
+
+{{< include sections/p03_data.qmd >}}
+
+{{< include sections/p05_methods.qmd >}}
+
+{{< include sections/p06a.qmd >}}
+
+{{< include sections/p06b.qmd >}}
+
+{{< include sections/p06c.qmd >}}
+
+{{< include sections/p06d.qmd >}}
+
+{{< include sections/p08_discussion.qmd >}}
+
+{{< include sections/p09_data_required.qmd >}}
+
+{{< include sections/p11_answers.qmd >}}
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
+
+{{< include sections/p10_appendix.qmd >}}
+
+{{< include sections/s_codemap.qmd >}}
+
+{{< include sections/p10b_history.qmd >}}
+
+```{r}
+#| label: write-outputs
+#| include: false
+# Closing steps: the register of every number quoted in the text (outputs/_numbers.csv) and the companion workbook
+# (outputs/urolithiasis_companion_tables.xlsx).
+write_numbers()
+write_workbook()
+```

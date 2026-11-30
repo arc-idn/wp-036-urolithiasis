@@ -1,0 +1,224 @@
+# Results {#sec-results}
+
+## Findings at a glance {#sec-overview}
+
+**JKN served `r N$y24$text` weighted patients with urinary stones in 2024, and `r N$proc_pct$text` of the patients in the cohort received a procedure at some time between 2015 and 2024.** The weighted number of patients served rose from `r N$y15$text` in 2015 to `r N$y24$text` in 2024 (@tbl-headline). Over the ten years, `r N$cov_fkrtl_only$text` of patients were seen only in hospital, while `r N$cov_both$text` were seen in hospital and primary care. Among patients who received a procedure, `r N$mod_urs$text` received endoscopic procedures and `r N$mod_eswl$text` received ESWL (@sec-rq5). The verified amount of hospital claims reached IDR `r N$cost_all$text` billion over the ten years (@sec-rq7).
+
+```{r}
+#| label: tbl-headline
+#| tbl-cap: "Headline figures of the paper"
+# Headline table: the main figure of each research question. Reads the register of numbers (R/10_numbers.R); writes nothing.
+tab(data.frame(
+  Indicator = c("Patients served in 2024 and in 2015 (weighted)", "Annual rate of patients served per 100,000 JKN members, 2024 and 2015",
+                "Patients of the cohort, 2015 to 2024 (sample and weighted)", "Patients seen in hospital only and in hospital and primary care",
+                "Men: share of the patients and share of the members", "Patients aged 40 to 59 years: share of the patients and share of the members",
+                "Highest and lowest rate of patients served over ten years among provinces with a known code, per 100,000 members",
+                "Patients who ever received a procedure", "Endoscopic procedures and ESWL: shares of the patients who received a procedure",
+                "Patients with claims in two or more calendar years", "Inpatient case fatality",
+                "Verified amount of hospital claims in 2024 and from 2015 to 2024", "Share of the spending carried by procedures and by the most expensive tenth of the patients",
+                "Patients served per 1,000 members over ten years: non-subsidised segments against subsidised segments"),
+  Value = c(paste0(N$y24$text, " and ", N$y15$text), paste0(N$rate24$text, " and ", N$rate15$text), paste0(N$n_pat$text, " and ", N$wt_pat$text),
+            paste0(N$cov_fkrtl_only$text, " and ", N$cov_both$text), paste0(N$male_pat$text, " and ", N$male_mem$text), paste0(N$age4059$text, " and ", N$age4059_mem$text),
+            paste0(N$srp_top$text, " (", N$srp_top_name$text, ") and ", N$srp_low$text, " (", N$srp_low_name$text, ")"),
+            N$proc_pct$text, paste0(N$mod_urs$text, " and ", N$mod_eswl$text), N$rec_pct$text, N$cfr$text,
+            paste0("IDR ", N$cost24$text, " billion and IDR ", N$cost_all$text, " billion"), paste0(N$proc_cost_share$text, " and ", N$top10_share$text),
+            paste0(N$icl_nonpbi$text, " against ", N$icl_pbi$text)),
+  check.names = FALSE))
+```
+
+*Note.* Patients are counted once per year or once across the cohort. PSTV15 is the weight, and amounts are nominal. The verified amount is the value BPJS Kesehatan verified for hospital claims with a stone code (FKL48). The rate over ten years divides weighted patients from 2015 to 2024 by weighted members of the sample. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; ARC analysis.
+
+## RQ1: How many patients does JKN serve, and how has the number changed? {#sec-rq1}
+
+### The patients counted {#sec-rq1-cohort}
+
+**The cohort includes `r N$n_pat$text` patients in the sample, identified through hospital-claim diagnosis fields, and `r N$n_fktp_pts$text` patients also have a stone code in a primary-care contact.** Of the `r N$n_members$text` members in the sample, `r N$n_any_fkrtl$text` had a hospital claim over the ten years, and the `r N$n_pat$text` patients with a stone code represent `r N$wt_pat$text` weighted patients (@tbl-cohort). The claims record a procedure for `r N$n_proc_pts$text` patients in the sample.
+
+```{r}
+#| label: tbl-cohort
+#| tbl-cap: "Selection of the cohort, from the members of the sample to the patients with urinary stones. Unit: patients in the sample"
+# Table L0.1: cohort flow from sample members to the analytic cohort. Reads A$cohort_flow; writes outputs/tables/L0_cohort_flow.csv.
+cf <- A$cohort_flow
+flow <- data.frame(
+  Stage=c("Regular sample (sampled JKN members)","Has >=1 FKRTL claim (all causes)",
+          "Patients with >=1 diagnosis of stone/obstruction (N20/N21/N23/N13) in FKRTL",
+          "Patients with >=1 stone intervention procedure (ESWL/URS/PCNL)",
+          "Stone patients with >=1 N20/N21/N23/N13 code in FKTP",
+          "ANALYTIC COHORT, urolithiasis (FKTP/FKRTL)"),
+  `Patients (raw sample)`=as.numeric(c(cf$member_cohort,cf$any_fkrtl_claim,cf$uro_dx_pts,cf$proc_pts,cf$fktp_uro_pts,cf$analytic_cohort)),
+  check.names=FALSE)
+addXL("L0_cohort_flow", flow)
+gfmt(gt::gt(flow) |>
+  gt::fmt_number(columns=2, decimals=0, use_seps=TRUE) |>
+  gt::data_color(columns=2, colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)))
+```
+
+*Note.* The steps overlap, so the counts do not add up to the cohort total. Patients with a procedure and patients with a code in primary care are subsets of the cohort. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients served and the rate per 100,000 members {#sec-rq1-rate}
+
+**The weighted number of patients served rose by a factor of `r N$y_ratio$text` from 2015 to 2024, and the annual rate rose from `r N$rate15$text` to `r N$rate24$text` per 100,000 members, because the number of patients grew faster than membership.** The number of patients served fell from `r N$y19$text` in 2019 to `r N$y21$text` in 2021, then recovered to `r N$y22$text` in 2022 (@tbl-epi and @fig-epi). The fall coincides with the pandemic years. The claims cannot show whether fewer people fell ill, fewer people sought care or fewer claims were filed. National membership grew by a factor of `r N$mem_ratio$text` during the decade.
+
+```{r}
+#| label: tbl-epi
+#| tbl-cap: "Patients served and patients with a first contact, per year and per 100,000 JKN members. Unit: weighted unique patients"
+# Table 1.0: patients served and first contacts per year and per 100,000 JKN members. Reads A$prev_year_total, A$incidence and the DJSN membership series;
+# writes outputs/tables/A1_epidemiologi.csv.
+prev <- A$prev_year_total |> select(yr, prevalent_wt=wt_pts)
+inc  <- A$incidence |> transmute(yr, incident_wt=wt_new)
+epi <- prev |> left_join(inc, by="yr") |> left_join(denom, by="yr") |> arrange(yr) |>
+  mutate(prev_100k=round(prevalent_wt/jkn*1e5,1), inc_100k=round(incident_wt/jkn*1e5,1),
+         yoy=round((prev_100k-lag(prev_100k))/lag(prev_100k)*100,1),
+         YoY=ifelse(is.na(yoy),"-",paste0(ifelse(yoy>0,"+",""),yoy,"%")))
+ep <- epi |> transmute(Year=yr, `Served prevalent (weighted)`=prevalent_wt,
+  `New cases (weighted)`=incident_wt, `Prevalence /100k JKN`=prev_100k,
+  `Incidence /100k JKN`=inc_100k, `YoY prevalence`=YoY)
+addXL("A1_epidemiologi", ep)
+eps <- ep |> rename(`Patients served (weighted)`=`Served prevalent (weighted)`, `Patients with a first contact (weighted)`=`New cases (weighted)`,
+  `Patients served per 100,000 members`=`Prevalence /100k JKN`, `First contacts per 100,000 members`=`Incidence /100k JKN`, `Change in the rate`=`YoY prevalence`)
+gfmt(gt::gt(eps) |>
+  gt::fmt_number(columns=c(`Patients served (weighted)`,`Patients with a first contact (weighted)`),decimals=0,use_seps=TRUE) |>
+  gt::fmt_number(columns=c(`Patients served per 100,000 members`,`First contacts per 100,000 members`),decimals=1) |>
+  gt::sub_missing(columns=everything(),missing_text="- (left-censored)") |>
+  gt::data_color(columns=`Patients served per 100,000 members`,colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)) |>
+  gt::tab_style(style=gt::cell_fill(color="#F1E3C6"),locations=gt::cells_body(rows=Year==2015)))
+```
+
+*Note.* Patients served are patients with at least one claim in the year, and patients with a first contact are patients whose first claim in the sample falls in the year. The rates use JKN membership in each year as the denominator (DJSN). The row of 2015 is highlighted because the first year is left-censored, so the new cases of the later years are overstated. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-epi
+#| fig-cap: "**The rate of patients served per 100,000 members fell in 2020 and 2021 and then rose to its highest level in 2024.** Unit: weighted unique patients per 100,000 JKN members; the shaded band marks 2020 and 2021. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15; membership from DJSN."
+#| fig-height: 4.1
+# Figure: patients served and patients with a first contact per 100,000 members. Reads the table built above; no new numbers.
+er <- epi |> select(yr, `Patients served`=prev_100k, `First contact`=inc_100k) |>
+  pivot_longer(-yr, names_to="ukuran", values_to="rate")
+ggplot(er, aes(yr, rate, color=ukuran)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=0, ymax=Inf, fill=GREY, alpha=.12) +
+  annotate("text", x=2020.5, y=max(er$rate,na.rm=TRUE)*.30, label="2020-2021", color=GREY, size=2.8, fontface="italic", lineheight=.9) +
+  geom_line(linewidth=1.1) + geom_point(size=2) +
+  geom_text(data=filter(er, yr %in% c(2016,2020,2024), ukuran=="Patients served"), aes(label=rate), vjust=-0.8, size=2.8, fontface="bold", show.legend=FALSE) +
+  geom_text(data=filter(er, yr %in% c(2016,2020,2024), ukuran=="First contact"), aes(label=rate), vjust=1.8, size=2.8, fontface="bold", show.legend=FALSE) +
+  scale_color_manual(values=c("Patients served"=NAVY,"First contact"=TEAL), name=NULL) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(x=NULL, y="Per 100,000 JKN members") + th()
+```
+
+**About seven in ten of the patients served in 2024 had a first claim in the sample in 2024.** The weighted number of patients with a first contact was `r N$new24$text` in 2024 (`r N$newshare24$text` of patients served), compared with `r N$new16$text` in 2016, and the 2024 rate was `r N$newrate24$text` per 100,000 members. The first contact in the sample cannot identify a patient's first stone because the sample starts in 2015 and a patient may have been treated before. The share of new patients in later years therefore shows how many patients first appear in the sample claims, without establishing the number of new stones.
+
+**The whole cohort rose faster than the group of patients who stayed in the sample through the years.** The stable group comprises `r N$stable_n$text` patients whose first claim falls in 2016 or earlier and whose last claim falls in 2023 or later (@fig-stable). From 2021 to 2023, the weighted number of patients rose from `r N$st21$text` to `r N$st23$text` in the stable group and from `r N$y21$text` to `r N$y23$text` in the whole cohort. Selection into the stable group requires a claim in 2023 or later, so the group's count rises towards the end by construction. The comparison offers a rough check of sample accrual and cannot separate membership growth from growth in stone care.
+
+```{r}
+#| label: fig-stable
+#| fig-cap: "**The whole cohort of patients served rose more than the stable group of patients seen from 2016 to 2023.** Unit: weighted unique patients per year. The stable group is selected on a claim in 2023 or later. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.8
+# Figure: whole cohort against the stable group (accrual check). Reads A$prev_year_total, A$stable_prev, A$stable_n.
+ov <- A$prev_year_total |> transmute(yr, N=wt_pts, seri="Whole cohort (affected by accrual)")
+st <- A$stable_prev |> filter(yr<=2023) |> transmute(yr, N=as.numeric(wt_pts), seri="Stable cohort (observed 2016-2023)")
+cmp <- bind_rows(ov, st)
+ggplot(cmp, aes(yr, N, color=seri)) + geom_line(linewidth=1.1) + geom_point(size=2) +
+  scale_color_manual(values=c("Whole cohort (affected by accrual)"=AMBER,"Stable cohort (observed 2016-2023)"=NAVY), name=NULL) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  guides(color=guide_legend(nrow=2)) +
+  labs(x=NULL, y="Patients served/year (weighted)") + th()
+```
+
+## RQ2: Who are the patients? {#sec-rq2}
+
+### Diagnostic group and the location of the stone {#sec-rq2-group}
+
+**Calculus of the kidney and ureter (N20) accounts for `r N$grp_n20$text` of the weighted patients, unspecified renal colic (N23) for `r N$grp_n23$text` and calculus of the lower urinary tract (N21) for `r N$grp_n21$text`.** Obstructive uropathy (N13) accounts for `r N$grp_n13$text` of the patients, and `r N$grp_other$text` fall in the group other because a code appears only among the secondary diagnoses (@tbl-strata and @fig-strata). The sample includes `r N$grp_n20_raw$text` patients in group N20, `r N$grp_n23_raw$text` in group N23 and `r N$grp_other_raw$text` in group other.
+
+```{r}
+#| label: tbl-strata
+#| tbl-cap: "Patients by diagnostic group. Unit: unique patients, weighted and in the sample"
+# Table L0.2: patients by primary diagnostic group. Reads A$strata_patient; writes outputs/tables/L0_strata_diagnostik.csv.
+sp <- A$strata_patient |> mutate(grp=as.character(grp))
+addXL("L0_strata_diagnostik", sp)
+gfmt(gt::gt(sp) |>
+  gt::cols_label(grp="Primary Diagnostic Group", weighted="Patients (weighted)",
+                 raw="Patients (sample)", pct_w="Proportion (%)") |>
+  gt::fmt_number(columns=c(weighted,raw),decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=weighted, colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)))
+```
+
+*Note.* The first applicable code in the order N20, N21, N23 and N13 determines each patient's single group (@sec-data-defs). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+```{r}
+#| label: fig-strata
+#| fig-cap: "**Half of the weighted patients have a stone of the kidney or the ureter.** Unit: weighted unique patients by primary diagnostic group, 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: weighted patients by primary diagnostic group. Reads A$strata_patient; the numbers are the table above.
+sp2 <- sp |> mutate(grp=fct_reorder(grp,weighted))
+ggplot(sp2, aes(weighted, grp, fill=grp)) + geom_col(width=.68) +
+  geom_text(aes(label=paste0(fmt(weighted)," (",pct_w,"%)")), hjust=-0.05, size=3.1, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=GRP_COLS, guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()),
+                     expand=expansion(mult=c(0,.20)), limits=c(0,NA)) +
+  labs(x="Patients (weighted)", y=NULL) + th()
+```
+
+**A stone of the kidney (N20.0) is the most common recorded location, in `r N$site_n200$text` of the patients with a location, and unspecified renal colic follows with `r N$site_n23$text`.** The location table covers `r N$site_pts$text` of the `r N$n_pat$text` patients, because the others have no four-character code in the main diagnosis, and `r N$site_unclass$text` of the patients in the table are unclassified (@fig-site and @tbl-site). A stone of the ureter (N20.1) is the location of `r N$site_n201$text` of the patients, and a stone of the bladder (N21.0) is the location of `r N$site_n210$text`. The location is therefore known only for part of the patients, and the shares describe the patients with a recorded location.
+
+```{r}
+#| label: fig-site
+#| fig-cap: "**A stone of the kidney is the most frequent recorded location, and one patient in four has the code of renal colic without a location.** Unit: unique patients with a recorded location, sample counts with the weighted share; the most specific four-character code of each patient. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; shares weighted by PSTV15."
+#| fig-height: 3.8
+# Figure: stone location from the 4-character ICD-10 code. Reads A$site_dist; writes outputs/tables/A4_lokasi_batu.csv.
+sd <- A$site_dist |> mutate(site=fct_reorder(site, raw_pts))
+addXL("A4_lokasi_batu", A$site_dist |> select(site,raw_pts,wt_pts,pct))
+ggplot(sd, aes(raw_pts, site, fill=site)) + geom_col(width=.72) +
+  geom_text(aes(label=paste0(fmt(raw_pts)," (",pct,"%)")), hjust=-0.05, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=colorRampPalette(c(NAVY,BLUE,TEAL,GREEN,AMBER,ORANGE,RED))(nrow(sd)), guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.22))) +
+  labs(x="Patients (sample)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-site
+#| tbl-cap: "Stone location from the four-character code. Unit: unique patients"
+# Table 1.6: stone location. Reads A$site_dist.
+ctab(A$site_dist |> transmute(`Stone location (ICD-10)`=site, `Patients (sample)`=raw_pts,
+   `Patients (weighted)`=wt_pts, `%`=pct))
+```
+
+*Note.* The most specific location per patient comes from the four-character code of the main diagnosis (FKL16). *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### The patients compared with the members {#sec-rq2-profile}
+
+**Men, adults aged 40 to 59 years and members of the self-paying and wage-earning segments are over-represented among the patients, while children and members of the subsidised segments are under-represented.** Men make up `r N$male_pat$text` of patients and `r N$male_mem$text` of members, with a representation index of `r N$rep_male$text` (@tbl-table1). Adults aged 40 to 59 years account for `r N$age4059$text` of patients and `r N$age4059_mem$text` of members (index `r N$rep_4059$text`), while children under 18 years account for `r N$age_u18$text` of patients and `r N$age_u18_mem$text` of members (index `r N$rep_u18$text`). The subsidised segments (PBI APBN and PBI APBD) account for `r N$pbi_pat$text` of patients against `r N$pbi_mem$text` of members, so each segment has an index of `r N$rep_pbi_apbn$text`, whereas the self-paying segment (PBPU) accounts for `r N$pbpu_pat$text` of patients against `r N$pbpu_mem$text` of members, with an index of `r N$rep_pbpu$text`. The patient profile therefore supports Hypothesis H1 on sex and age.
+
+```{r}
+#| label: tbl-table1
+#| tbl-cap: "Characteristics of the patients in primary care, in hospital and in all, against the general JKN population. Unit: column per cent, weighted"
+# Table 9.0: characteristics of the patients (FKTP, FKRTL, all) against the general JKN population, column %.
+# Reads A$table1; writes outputs/tables/I1_tabel1_vs_genpop.csv and I1_tabel1_n.csv.
+t1 <- A$table1 |> mutate(char=as.character(char))
+addXL("I1_tabel1_vs_genpop", t1)
+addXL("I1_tabel1_n", A$table1_n)
+gfmt(gt::gt(t1, groupname_col="char") |>
+  gt::cols_label(level="Category",FKTP="FKTP %",FKRTL="FKRTL %",Overall="All stone patients %",GeneralPop="General Population %") |>
+  gt::fmt_number(columns=c(FKTP,FKRTL,Overall,GeneralPop),decimals=1) |>
+  gt::sub_missing(columns=everything(),missing_text="-") |>
+  gt::data_color(columns=Overall,colors=scales::col_numeric(c("#EEF6F7",TEAL),domain=NULL)))
+```
+
+*Note.* FKTP denotes patients with a stone code in primary care, FKRTL denotes patients with a stone code in hospital, and the general population denotes weighted members of the regular sample. The sample counts are `r N$t1n_fktp$text` patients in primary care, `r N$n_pat$text` patients in hospital and in the full cohort, and `r N$t1n_gp$text` members. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**The largest band of the age pyramid is `r N$pyr_top_band$text` years for both sexes, and the patients are mostly of working age.** Among weighted patients with a known age, `r N$pyr_top_share$text` were aged `r N$pyr_top_band$text` years at first contact (@fig-pyramid). The pyramid shows patient counts, so the pyramid reflects the age structure of the members as well as the risk of stones. The rate of patients served by age appears in @sec-rq8.
+
+```{r}
+#| label: fig-pyramid
+#| fig-cap: "**Patients of working age fill the pyramid, and men outnumber women in most age bands.** Unit: weighted unique patients by age at first contact; men on the left and women on the right. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 4.3
+# Figure: age-sex structure of the patients (age at first contact). Reads the patient table pt; writes outputs/tables/A2_piramida_usia_sex.csv.
+ageband <- pt |> filter(!is.na(age), sex %in% c(1,2)) |>
+  mutate(band=cut(age,c(-Inf,17,29,39,49,59,69,Inf),
+    labels=c("<18","18-29","30-39","40-49","50-59","60-69","70+"))) |>
+  count(band, sex_lab, wt=w, name="N") |> mutate(N2=ifelse(sex_lab=="Male", -N, N))
+addXL("A2_piramida_usia_sex", ageband |> select(band,sex_lab,N))
+ggplot(ageband, aes(N2, band, fill=sex_lab)) + geom_col(width=.82) +
+  scale_x_continuous(labels=function(x) label_number(scale_cut=cut_short_scale())(abs(x))) +
+  scale_fill_manual(values=c("Male"=BLUE,"Female"=RED), name=NULL) +
+  labs(x="Patients (weighted)", y="Age group") + th()
+```

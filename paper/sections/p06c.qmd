@@ -1,0 +1,252 @@
+## RQ5: Which procedures do the patients receive, and how many patients return? {#sec-rq5}
+
+### Modality of the procedure {#sec-rq5-modality}
+
+**Of the patients, `r N$proc_pct$text` ever received a procedure, and endoscopic procedures accounted for `r N$mod_urs$text` of patients receiving a procedure, upper tract surgery for `r N$mod_open$text` and ESWL for `r N$mod_eswl$text`.** The weighted count of patients with a procedure was `r N$wt_proc$text`, while the sample count was `r N$n_proc_pts$text` (@fig-modality and @tbl-modality). ESWL accounted for a small share of patients with a procedure. The claims show the procedures JKN paid for but cannot establish hospitals' capacity to offer lithotripsy. The share of patients with a procedure and the ranking of modalities support hypothesis H4. Evidence on recurrence appears in @sec-rq5-return.
+
+```{r}
+#| label: fig-modality
+#| fig-cap: "**Endoscopic procedures are more than half of the procedures of the patients who were operated on, and ESWL is less than a fifth.** Unit: weighted unique patients with a procedure, by the most invasive modality that the patient received. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: intervention modality among the patients who had a procedure. Reads A$modality_proc; writes outputs/tables/A5_modalitas_intervensi.csv.
+md <- A$modality_proc |> mutate(modality=fct_reorder(modality,wt_pts))
+addXL("A5_modalitas_intervensi", A$modality_proc)
+ggplot(md, aes(wt_pts, modality, fill=modality)) + geom_col(width=.62) +
+  geom_text(aes(label=paste0(fmt(wt_pts)," (",pct,"%)")), hjust=-0.05, size=3.1, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=MOD_COLS, guide="none") +
+  scale_x_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.24))) +
+  labs(x="Patients with procedure (weighted)", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-modality
+#| tbl-cap: "Intervention modality among the patients who received a procedure. Unit: unique patients"
+# Table 1.6b: intervention modality among operated patients. Reads A$modality_proc.
+ctab(A$modality_proc |> transmute(`Intervention modality`=modality, `Patients (sample)`=raw_pts,
+   `Patients (weighted)`=wt_pts, `% of those operated on`=pct))
+```
+
+*Note.* The modality identifies the most invasive procedure the patient received. ESWL is shock wave lithotripsy from outside the body, URS is ureteroscopy, and upper tract surgery is percutaneous nephrolithotomy (PCNL) or open surgery. The analysis identifies the procedure from the INA-CBG group text available from 2017. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+### Procedures by year and by hospital class {#sec-rq5-trend}
+
+**The weighted number of procedure claims rose from `r N$proc17$text` in 2017 to `r N$proc24$text` in 2024, and the 2020 and 2021 dip was smaller for procedures than for patients.** In the sample, procedure claims rose from `r N$proc17_raw$text` in 2017 to `r N$proc24_raw$text` in 2024. Endoscopic claims rose from `r N$urs17$text` to `r N$urs24$text`, while ESWL claims rose from `r N$eswl17$text` to `r N$eswl24$text` (@fig-procyear, @fig-proctot and @tbl-proc). The trend starts in 2017 because the group text is unavailable before 2017.
+
+```{r}
+#| label: fig-procyear
+#| fig-cap: "**Endoscopic procedure claims rose faster than ESWL claims and claims of upper tract surgery from 2017 to 2024.** Unit: procedure claims in the sample per year by modality; the shaded band marks 2020 and 2021. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-height: 3.8
+# Figure: procedure claims per year by modality (sample counts). Reads A$proc_year; writes outputs/tables/A6_volume_prosedur_tahun.csv.
+py <- A$proc_year |> select(yr, ESWL=raw_eswl, `Endoscopic/URS`=raw_urs, `Upper tract surgery`=raw_open) |>
+  pivot_longer(-yr, names_to="modalitas", values_to="n")
+addXL("A6_volume_prosedur_tahun", A$proc_year |> select(yr,raw_eswl,raw_urs,raw_open,raw_proc,wt_proc))
+ggplot(py, aes(yr, n, color=modalitas)) +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=0, ymax=Inf, fill=GREY, alpha=.10) +
+  geom_line(linewidth=1.05) + geom_point(size=1.9) +
+  scale_color_manual(values=c("ESWL"=TEAL,"Endoscopic/URS"=BLUE,"Upper tract surgery"=RED), name=NULL) +
+  yrx() + scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Procedure claims (sample)") + th()
+```
+
+```{r}
+#| label: fig-proctot
+#| fig-cap: "**The weighted number of procedure claims rose every year except 2020.** Unit: weighted procedure claims per year; the shaded band marks 2020 and 2021. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024; weighted by PSTV15."
+#| fig-height: 3.7
+# Figure: total procedure claims per year (weighted). Reads A$proc_year.
+pt2 <- A$proc_year
+ggplot(pt2, aes(yr, wt_proc)) + geom_area(fill=NAVY, alpha=.16) + geom_line(color=NAVY, linewidth=1.1) + geom_point(color=NAVY,size=2) +
+  geom_text(aes(label=label_number(scale_cut=cut_short_scale())(wt_proc)), vjust=-0.9, size=2.8, color=NAVY, fontface="bold") +
+  annotate("rect", xmin=2019.6, xmax=2021.4, ymin=0, ymax=Inf, fill=GREY, alpha=.10) +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(x=NULL, y="Procedure claims (weighted)") + th()
+```
+
+```{r}
+#| label: tbl-proc
+#| tbl-cap: "Procedure claims per year by modality. Unit: procedure claims"
+# Table 1.6c: procedure claims per year by modality. Reads A$proc_year.
+ctab(A$proc_year |> transmute(Year=yr, ESWL=raw_eswl, `URS`=raw_urs, `Upper tract surgery`=raw_open,
+   `Total procedures (sample)`=raw_proc, `Total procedures (weighted)`=wt_proc))
+```
+
+*Note.* No procedures appear in the 2015 and 2016 rows because the group text is a numeric code before 2017. The sample counts and the weighted total both count claims. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15.
+
+**Hospital classes C and B performed `r N$pc_cb$text` of the procedure claims in the sample, while class A performed `r N$pc_a$text`.** Class C performed `r N$pc_c$text` procedure claims and class B performed `r N$pc_b$text`; classes A and D performed the rest. Most procedures in class D were endoscopic (@fig-procclass and @tbl-procclass). The concentration of procedures in classes B and C supports hypothesis H4. The claims cannot show whether the concentration reflects equipment location or patient admission.
+
+```{r}
+#| label: fig-procclass
+#| fig-cap: "**Hospitals of class C and class B performed most of the procedures.** Unit: procedure claims in the sample by hospital class and modality. Source: BPJS Kesehatan Sample Data, regular sample, 2017-2024."
+#| fig-height: 3.4
+# Figure: procedure claims by performing hospital class. Reads A$proc_by_class; writes outputs/tables/C2_prosedur_per_kelasRS.csv.
+pcl <- A$proc_by_class |> pivot_longer(c(n_eswl,n_urs,n_open), names_to="mod", values_to="n") |>
+  mutate(mod=recode(mod, n_eswl="ESWL", n_urs="Endoscopic/URS", n_open="Upper tract surgery"))
+addXL("C2_prosedur_per_kelasRS", A$proc_by_class)
+ggplot(pcl, aes(reorder(kelas_rs, n, sum), n, fill=mod)) + geom_col(width=.7) +
+  coord_flip() +
+  scale_fill_manual(values=c("ESWL"=TEAL,"Endoscopic/URS"=BLUE,"Upper tract surgery"=RED), name=NULL) +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.10))) +
+  labs(x=NULL, y="Procedure claims (sample)") + th()
+```
+
+```{r}
+#| label: tbl-procclass
+#| tbl-cap: "Procedure claims by performing hospital class. Unit: procedure claims in the sample"
+# Table 3.3: procedures by hospital class. Reads A$proc_by_class.
+ctab(A$proc_by_class |> transmute(`Hospital class`=kelas_rs, ESWL=n_eswl, `Endoscopic/URS`=n_urs, `Upper tract surgery`=n_open))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Patients who return {#sec-rq5-return}
+
+**About one patient in five, `r N$rec_pct$text`, has stone claims in two or more calendar years, while `r N$rec_one$text` have claims in one year only.** The weighted count of patients with claims in two or more years is `r N$rec_wt$text`, and the sample counts `r N$rec_n$text` of `r N$n_pat$text` patients (@fig-rec and @tbl-rec). The median is `r N$rec_median$text` active year, and the maximum is `r N$rec_max$text` years. The measure is a lower bound on patient returns because the count excludes returns within one year and contacts without a claim go unobserved. The return of about a fifth of patients supports hypothesis H4. The measure describes contacts with the scheme, not the biological recurrence of stones; a published cohort found recurrence near one half within five years [@saigal2005].
+
+```{r}
+#| label: fig-rec
+#| fig-cap: "**Most patients have claims in one calendar year only, and one in five has claims in two years or more.** Unit: weighted unique patients by the number of calendar years with a stone claim, 2015-2024. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: number of active years per patient (recurrence proxy). Reads A$recurrence_dist; writes outputs/tables/A7_rekurensi_distribusi.csv.
+rd <- A$recurrence_dist
+addXL("A7_rekurensi_distribusi", rd)
+ggplot(rd, aes(band, wt_pts, fill=band)) + geom_col(width=.66) +
+  geom_text(aes(label=paste0(fmt(wt_pts)," (",pct,"%)")), vjust=-0.4, size=3, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c("1 active year"=GREY,"2 years"=TEAL,"3 years"=AMBER,"4+ years"=RED), guide="none") +
+  scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), expand=expansion(mult=c(0,.14))) +
+  labs(x="Number of calendar years with active stone claim", y="Patients (weighted)") + th()
+```
+
+```{r}
+#| label: tbl-rec
+#| tbl-cap: "Summary of the return of patients in later calendar years. Unit: patients and years"
+# Table 1.7: recurrence summary. Reads A$recurrence; writes outputs/tables/A7_rekurensi_ringkasan.csv.
+rc <- A$recurrence
+rec <- data.frame(Indicator=c("Total patients (sample)","Recurrent patients (>=2 active years)","Recurrent patients (weighted)",
+   "% recurrent patients","Median active years","Maximum active years"),
+  Value=c(fmt(rc$n_pts), fmt(rc$recurrent), fmt(rc$wt_rec), paste0(rc$pct_recurrent,"%"),
+          rc$median_active_years, rc$max_active_years))
+addXL("A7_rekurensi_ringkasan", rec)
+gfmt(gt::gt(rec))
+```
+
+*Note.* A recurrent patient has an active stone claim or procedure in at least two different calendar years. The measure is a lower bound. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+## RQ6: What do the claims show about the stay, the deaths and the other conditions? {#sec-rq6}
+
+### Length of stay {#sec-rq6-los}
+
+**The mean length of stay is `r N$los_n20$text` days for a stone of the kidney or ureter, `r N$los_n23$text` days for renal colic and `r N$los_n13$text` days for obstructive uropathy; the median is `r N$los_med$text` days or less in the four named groups.** The mean stay for patients grouped as other is `r N$los_other$text` days (@tbl-los). The mean stay is `r N$loscl_a$text` days in class A, compared with `r N$loscl_c$text` days in class C and `r N$loscl_d$text` days in class D (@tbl-los-class). The mean stay is longer in class A, but the claims cannot show whether class A admits sicker patients or keeps patients longer.
+
+```{r}
+#| label: tbl-los
+#| tbl-cap: "Length of stay by diagnostic group. Unit: inpatient episodes with a stone code, days"
+# Table 3.1: length of stay by diagnostic group. Reads A$los; writes outputs/tables/C1_los_kelompok.csv.
+lo <- A$los |> filter(!is.na(grp)) |> transmute(`Group`=as.character(grp), `Inpatient episodes (sample)`=n_inp,
+  `Mean LOS (days)`=mean_los, `Median LOS`=median_los, `Q1`=q1, `Q3`=q3)
+addXL("C1_los_kelompok", lo)
+gfmt(gt::gt(lo) |>
+  gt::fmt_number(columns=c(`Mean LOS (days)`,`Median LOS`,`Q1`,`Q3`),decimals=1) |>
+  gt::fmt_number(columns=`Inpatient episodes (sample)`,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=`Mean LOS (days)`,colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)))
+```
+
+*Note.* Length of stay is discharge date minus admission date (FKL04 minus FKL03). Q1 and Q3 are the first and third quartiles. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+```{r}
+#| label: tbl-los-class
+#| tbl-cap: "Length of stay by hospital class. Unit: inpatient episodes with a stone code, days"
+# Table 3.2: length of stay by hospital class. Reads A$los_class; writes outputs/tables/C1_los_kelasRS.csv.
+lc <- A$los_class |> transmute(`Hospital class`=kelas_rs, `Inpatient episodes`=n_inp, `Mean LOS`=mean_los, `Median LOS`=median_los)
+addXL("C1_los_kelasRS", lc)
+gfmt(gt::gt(lc) |>
+  gt::fmt_number(columns=c(`Mean LOS`,`Median LOS`),decimals=1) |>
+  gt::fmt_number(columns=`Inpatient episodes`,decimals=0,use_seps=TRUE) |>
+  gt::data_color(columns=`Mean LOS`,colors=scales::col_numeric(c("#EEF3F8",NAVY),domain=NULL)))
+```
+
+*Note.* *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+### Deaths and obstruction {#sec-rq6-deaths}
+
+**Of the inpatient claims with a stone code, `r N$cfr$text` ended in death, and `r N$n13_pct$text` of the patients were coded with obstructive uropathy at some time.** The inpatient case fatality is `r N$cfr_deaths$text` deaths among `r N$cfr_inp$text` inpatient claims in the sample (@tbl-cfr). For the `r N$n13_inp$text` inpatient claims with code N13, the mean stay is `r N$n13_los$text` days. A stone that blocks the ureter and coincides with an infection can cause sepsis. A United States study found higher mortality among such patients without surgical decompression [@borofsky2013]. The claims record obstruction but do not show whether patients received decompression, so the claims cannot establish whether the deaths were avoidable.
+
+```{r}
+#| label: tbl-cfr
+#| tbl-cap: "Inpatient outcome and obstruction of the urinary tract. Unit: inpatient claims and patients"
+# Table of the inpatient case fatality and the obstruction burden (a text box in earlier editions). Reads A$cfr_inp, A$obstruction, A$n13_inp.
+cfr <- A$cfr_inp; ob <- A$obstruction; n13 <- A$n13_inp
+gfmt(gt::gt(data.frame(
+  Indicator=c("Inpatient claims with a stone code (sample)", "Inpatient claims with discharge status died (sample)", "Inpatient case fatality (%)",
+              "Patients ever coded with obstructive uropathy N13 (sample)", "Patients ever coded with N13 (weighted)", "Share of patients ever coded with N13 (%)",
+              "Inpatient claims with the code N13 (sample)", "Mean length of stay of those claims (days)"),
+  Value=c(fmt(cfr$n_inp), fmt(cfr$n_death), sprintf("%.2f", cfr$cfr_pct), fmt(ob$n13_pts), fmt(ob$wt_n13), sprintf("%.1f", ob$pct_n13), fmt(n13$n_inp_n13), sprintf("%.1f", n13$mean_los)),
+  check.names=FALSE)))
+```
+
+*Note.* Case fatality divides inpatient claims with discharge status died by all inpatient claims with a stone code. As in the length-of-stay table, the stay reported for N13 claims is a mean. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**The weighted number of claims ending in death stayed between `r N$mort_lo$text` and `r N$mort_hi$text` a year from 2015 to 2024.** The sample recorded `r N$mort_raw$text` claims with discharge status died (@fig-mort). The sample records the year of death for `r N$death_pct$text` of all patients in the cohort. The recorded deaths include deaths from every cause.
+
+```{r}
+#| label: fig-mort
+#| fig-cap: "**The weighted number of hospital claims with discharge status died varies between about 900 and 4,300 a year without a clear trend.** Unit: weighted hospital claims with a stone code and discharge status died, by year. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024; weighted by PSTV15."
+#| fig-height: 3.4
+# Figure: in-hospital deaths per year (weighted). Reads A$mort_inhosp; writes outputs/tables/F1_mortalitas_tahun.csv.
+my <- A$mort_inhosp
+addXL("F1_mortalitas_tahun", my)
+ggplot(my, aes(yr, wt_deaths)) + geom_col(fill=RED, width=.7) +
+  geom_text(aes(label=label_number(scale_cut=cut_short_scale())(wt_deaths)), vjust=-0.5, size=2.8, color=NAVY, fontface="bold") +
+  yrx() + scale_y_continuous(labels=label_number(scale_cut=cut_short_scale()), limits=c(0,NA), expand=expansion(mult=c(0,.12))) +
+  labs(x=NULL, y="Deaths (weighted)") + th()
+```
+
+### Other conditions {#sec-rq6-comorbid}
+
+**Hypertension was coded for `r N$com_ht$text` of the patients, urinary tract infection for `r N$com_uti$text`, diabetes for `r N$com_dm$text` and chronic kidney disease for `r N$com_ckd$text`.** Ischaemic heart disease was coded for `r N$com_ihd$text`, gout for `r N$com_gout$text` and obesity for `r N$com_obesity$text` (@fig-comorbid and @tbl-comorbid). The denominator for each share is the `r N$n_hosp_pts$text` patients with a hospital claim. The shares are lower bounds because the counts include only admission and secondary diagnoses. Including the three other main diagnosis fields would raise the shares to `r N$ext_ht$text` for hypertension, `r N$ext_uti$text` for urinary tract infection and `r N$ext_dm$text` for diabetes. Hypothesis H6 is supported for the common conditions. Published cohorts report an association between stones and diabetes, obesity, gout and kidney disease [@taylor2005; @curhan1998; @kramer2002; @rule2009]. The association fits the pattern but remains untested in the analysis.
+
+```{r}
+#| label: fig-comorbid
+#| fig-cap: "**Hypertension and urinary tract infection are the most common other conditions of the patients.** Unit: share of unique patients with the condition coded in a hospital claim (admission diagnosis or secondary diagnoses), with the number of patients in the sample; a lower bound. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.7
+# Figure: main comorbidities as a share of all patients (each has a hospital claim). Reads A$comorbid and A$n_hosp_pts; writes outputs/tables/G1_komorbiditas.csv.
+cb <- A$comorbid |> mutate(komorbid=fct_reorder(komorbid,n_pts))
+addXL("G1_komorbiditas", A$comorbid |> select(komorbid, n_pts, pct))
+ggplot(cb, aes(pct, komorbid, fill=pct)) + geom_col(width=.72) +
+  geom_text(aes(label=paste0(pct_lab,"% (",fmt(n_pts),")")), hjust=-0.05, size=3, color=NAVY, fontface="bold") +
+  scale_fill_gradient(low="#D2E0EE", high=NAVY, guide="none") +
+  scale_x_continuous(expand=expansion(mult=c(0,.26)), limits=c(0,NA)) +
+  labs(x="% of stone patients", y=NULL) + th()
+```
+
+```{r}
+#| label: tbl-comorbid
+#| tbl-cap: "Main other conditions of the patients. Unit: unique patients"
+# Table 7.1: main comorbidities. Reads A$comorbid.
+ctab(A$comorbid |> transmute(`Comorbidity (ICD-10)`=komorbid, `Patients (sample)`=n_pts, `% of stone patients`=pct_lab))
+```
+
+*Note.* The scan reads the admission diagnosis (FKL15A) and secondary diagnoses (SDX). Shares below 0.1% appear as <0.1. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.
+
+**Of the patients, `r N$cc0$text` have none of the five conditions of diabetes, hypertension, gout, chronic kidney disease and urinary tract infection, while `r N$cc1$text` have one, `r N$cc2$text` have two and `r N$cc3$text` have three or more.** The analysis recalculates the condition count from hospital claim records, treating a missing field as no diagnosis (@fig-comcount and @tbl-comcount).
+
+```{r}
+#| label: fig-comcount
+#| fig-cap: "**Nearly half of the patients have none of the five conditions, and one in twelve has three or more.** Unit: per cent of unique patients by the number of the five conditions diabetes, hypertension, gout, chronic kidney disease and urinary tract infection. Source: BPJS Kesehatan Sample Data, regular sample, 2015-2024."
+#| fig-height: 3.4
+# Figure: number of comorbidities per patient. Reads A$comorbid_count (R/02_corrections.R); writes outputs/tables/G1_jumlah_komorbiditas.csv.
+cc <- A$comorbid_count
+addXL("G1_jumlah_komorbiditas", cc)
+ggplot(cc, aes(n_komorbid, pct, fill=n_komorbid)) + geom_col(width=.62) +
+  geom_text(aes(label=paste0(pct,"%")), vjust=-0.4, size=3.1, color=NAVY, fontface="bold") +
+  scale_fill_manual(values=c("0"=GREY,"1"=TEAL,"2"=AMBER,"3+"=RED), guide="none") +
+  scale_y_continuous(limits=c(0,NA), expand=expansion(mult=c(0,.14))) +
+  labs(x="Number of comorbidities", y="% of patients") + th()
+```
+
+```{r}
+#| label: tbl-comcount
+#| tbl-cap: "Number of the five conditions per patient. Unit: unique patients"
+# Table 7.2: number of comorbidities per patient. Reads A$comorbid_count.
+ctab(A$comorbid_count |> transmute(`Number of comorbidities`=n_komorbid, `Patients (sample)`=n_pts, `% of patients`=pct))
+```
+
+*Note.* The five conditions are diabetes, hypertension, gout, chronic kidney disease and urinary tract infection. *Source:* BPJS Kesehatan Sample Data, regular sample, 2015-2024.

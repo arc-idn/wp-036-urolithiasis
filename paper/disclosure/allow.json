@@ -1,0 +1,38 @@
+{
+ "tree": [
+  [
+   "code/R/10_numbers.R",
+   "three referral",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "code/R/arc_equity.R",
+   "5 contact",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p05_methods.qmd",
+   "Three measures compare patients",
+   "reviewed 29 Nov 2026: a proportion, category label, definition or method text, not a count of people"
+  ],
+  [
+   "paper/sections/p10_appendix.qmd",
+   "3 has",
+   "'Edition 3 has ... figure files', an edition number, not a count"
+  ]
+ ],
+ "render": [
+  [
+   "text",
+   "Three measures compare patients",
+   "",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ],
+  [
+   "text",
+   "3 has",
+   "ach exhibit is in this edition. Edition",
+   "reviewed 29 Nov 2026: proportion, category, definition or edition number, not a count of people"
+  ]
+ ]
+}

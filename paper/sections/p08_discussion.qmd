@@ -1,0 +1,53 @@
+# Discussion {#sec-discussion}
+
+## Principal findings {#sec-disc-principal}
+
+**JKN served `r N$y24$text` weighted patients with urinary stones in 2024, about `r N$rate24$text` per 100,000 members. The number of patients served rose by a factor of `r N$y_ratio$text` since 2015 while membership rose by a factor of `r N$mem_ratio$text`.** The patients are mostly men and adults of working age, the patients are seen mostly in hospital, and `r N$proc_pct$text` of the patients received a procedure at some time. Endoscopic procedures are the most common, and ESWL accounts for `r N$mod_eswl$text` of the patients with a procedure. Claims span two or more calendar years for `r N$rec_pct$text` of the patients. The verified amount of the hospital claims with a stone code reached IDR `r N$cost24$text` billion in 2024. Procedures account for `r N$proc_cost_share$text` of spending over the ten years, and the most expensive tenth of the patients accounts for `r N$top10_share$text`. The rate of patients served over ten years is `r N$icl$text` times as high in the non-subsidised segments as in the subsidised segments and differs `r N$srp_ratio$text`-fold between provinces.
+
+## Comparison with other studies {#sec-disc-compare}
+
+The rate over ten years, `r N$ever_pct$text` of the members, falls within the range of 1 to 5% a review reported for stone prevalence in Asia, but the two measures differ [@sorokin2017]. A prevalence survey asks whether a person ever had a stone. The claims count members with a claim with a stone code, so the claims miss stones that were never treated and the sample counts each member once over ten years. The ratio of the rate of patients served in men to the rate in women is `r N$sr_ratio$text` in the claims, while the national survey of the United States reported a prevalence of `r N$scales_men$text` among men against `r N$scales_women$text` among women, a ratio of `r N$scales_ratio$text` [@scales2012]. The two ratios are close, although the measures differ.
+
+The mix of procedures resembles the pattern described in a review of treatment trends. The review reported that URS has become popular and that developing countries continue to use PCNL at a steady rate [@raheem2017]. In the claims, endoscopic procedures account for `r N$mod_urs$text` of patients with a procedure and upper tract surgery for `r N$mod_open$text`, while ESWL accounts for `r N$mod_eswl$text`. The claims show what JKN paid for, so the share of ESWL reflects clinicians' choices and equipment availability together, and the claims cannot separate those factors.
+
+The share of patients who return is lower than recurrence reported in cohorts. About one half of first-time stone formers had a recurrence within five years in an insured United States population [@saigal2005], while claims span two or more calendar years for `r N$rec_pct$text` of patients in the claims. The claims measure is a lower bound over a ten-year window with different start points for different patients and excludes returns within one calendar year, so the two figures do not conflict.
+
+Climate-zone heat does not explain provincial rates, although studies in the United States found higher stone risk at higher temperatures [@tasian2014; @brikowski2008]. The United States studies compared people in places with large temperature differences, while differences between Indonesian provinces are smaller, so the claims cannot test the effect of heat and show only that the lowest rates are in Papua and a few other provinces, while the hottest zones do not have the lowest rates.
+
+## Hypotheses read against the evidence {#sec-disc-hyp}
+
+The evidence supports six of the seven hypotheses in full or in part and leaves one unsupported (@tbl-verdict). The hypotheses were written after the earlier analyses, so the verdicts report how well the stated patterns fit the data, without results from a prospective test.
+
+```{r}
+#| label: tbl-verdict
+#| tbl-cap: "Hypotheses and the evidence of the Results"
+# Table of the verdict on each hypothesis. Reads the register of numbers (R/10_numbers.R); writes nothing.
+tab(data.frame(
+  Hypothesis = paste0("H", 1:7),
+  Verdict = c("Supported", "Not supported", "Supported", "Supported", "Supported", "Supported", "Supported"),
+  Evidence = c(
+    paste0("Men are ", N$male_pat$text, " of the patients and ", N$male_mem$text, " of the members; the rate over ten years is ", N$sr_male$text, " per 100,000 men against ", N$sr_female$text, " per 100,000 women and ", N$sr_4059$text, " at 40 to 59 years against ", N$sr_u18$text, " under 18 years."),
+    paste0("The cool plain has the highest rate (", N$cz_cool$text, " per 100,000), the hot coastal zone ", N$cz_hotcoast$text, " and the dry zone ", N$cz_dry$text, "; the lowest rates are in the east."),
+    paste0(N$cov_fkrtl_only$text, " of the patients were seen only in hospital and ", N$cov_both$text, " at both levels; primary care held ", N$fktp_share24$text, " of the contacts in 2024."),
+    paste0(N$proc_pct$text, " of the patients received a procedure; endoscopic procedures are ", N$mod_urs$text, " and ESWL ", N$mod_eswl$text, " of those with a procedure; classes B and C performed ", N$pc_cb$text, " of the procedure claims; ", N$rec_pct$text, " of the patients have claims in two or more years."),
+    paste0("Procedures carry ", N$proc_cost_share$text, " of the spending and the most expensive tenth of the patients carries ", N$top10_share$text, "."),
+    paste0("Hypertension ", N$com_ht$text, ", urinary tract infection ", N$com_uti$text, ", diabetes ", N$com_dm$text, "; obstructive uropathy was coded for ", N$n13_pct$text, " of the patients."),
+    paste0("The rate over ten years is ", N$icl_pbi$text, " per 1,000 members in the subsidised segments against ", N$icl_nonpbi$text, " in the others, and the rate of procedures is ", N$procr_pbi$text, " against ", N$procr_nonpbi$text, " per 100,000.")),
+  check.names = FALSE))
+```
+
+*Note.* The verdicts are based on association in claims, with no causal inference. *Source:* this study.
+
+The test of hypothesis H2 compares climate zones. The one cool province, Yogyakarta, has a rate above the provinces of hot climate, and the dry zone of Nusa Tenggara has a rate below the hot coastal zone, so the order of the zones is not the order of the heat. A zone of one province carries the characteristics of the province besides the climate, so the test is weak in both directions.
+
+## Limitations {#sec-disc-limits}
+
+The cohort rests on hospital claims, so the patients seen only in primary care are outside the cohort, and the number of patients served is a lower bound of the people with a stone. The paper uses no survey, so the analysis cannot compare the patients served with the people who have stones. The paper reports no confidence intervals, so the sample count should accompany comparisons between provinces with few patients, such as the provinces of Papua. The paper identifies procedures from payment group text available only from 2017, so procedures in the first two years are not seen and the group text does not distinguish the reason for a procedure.
+
+The scan of other conditions uses the admission diagnosis and the secondary diagnoses. The admission diagnosis is empty on `r N$na15_share$text` of the hospital claims. A scan of the three other main diagnosis fields as well would give higher shares (@sec-rq6-comorbid), but the earlier scan is retained so the figures match earlier results from the same data. The referral and registration tables count all inpatient claims and all member records of the patients, so the tables describe the patients and not only the claims with a stone code. The rate over ten years is a proportion of members and not an annual rate. The concentration index uses the segment as a proxy of the economic position. The age-standardised ratio comes from an earlier calculation of the same data and was not recalculated.
+
+## Implications for JKN and for monitoring {#sec-disc-implications}
+
+The findings support three monitoring proposals whose effects the paper does not test. First, the scheme could report the patients served per 1,000 members by province and by segment every year, because the gap between the subsidised and the non-subsidised segments is the largest difference in the claims and is the pattern that the inverse care law describes [@hart1971]. Second, the scheme could record the procedure and the date of the procedure as codes, because the text of a payment group does not show the reason for a procedure or a retreatment, and a retreatment is a main source of the cost of stone care [@drake2017]. Third, the scheme could record whether a patient received advice on fluid intake and diet in primary care, because trials show that a higher fluid intake lowers the risk of a recurrent stone [@fink2013; @borghi1996]. The claims show neither the advice given in primary care nor the amount the patient drinks.
+
+A decision to expand lithotripsy cannot rest on the claims of the sample. The mean amount of an ESWL claim is lower than the mean amount of an endoscopic claim, but the patients differ in stone size and location, and the amount of one claim excludes the amount of a retreatment. Comparing cost per patient by modality, including retreatments and complications, would require patient-level records of procedures and their results (@sec-data-required).
